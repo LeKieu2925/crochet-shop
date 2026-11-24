@@ -1,0 +1,172 @@
+.page {
+  width: min(100% - 2rem, 980px);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4.5rem) 0;
+}
+
+.authCard,
+.section {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.authCard {
+  width: min(100%, 500px);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+}
+
+.heading {
+  margin: 0 0 0.5rem;
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+}
+
+.description,
+.email,
+.formFooter,
+.notice {
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.description {
+  margin: 0 0 1.5rem;
+}
+
+.form {
+  width: 100%;
+}
+
+.formFooter {
+  margin: 0;
+  text-align: center;
+}
+
+.formFooter a {
+  color: var(--color-yarn-blue-700);
+  font-weight: 700;
+}
+
+.accountHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.accountGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.section {
+  padding: clamp(1.15rem, 3vw, 1.75rem);
+}
+
+.section h2 {
+  margin: 0 0 1rem;
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: 1.15rem;
+}
+
+.email {
+  overflow-wrap: anywhere;
+}
+
+.emptyMessage {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.orderList {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orderItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.orderItem:last-child {
+  border-bottom: 0;
+}
+
+.orderItem > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.orderItem span {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.favoriteList {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favoriteItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.favoriteItem:last-child {
+  border-bottom: 0;
+}
+
+.favoriteItem > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.favoriteItem strong {
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.favoriteItem span {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.notice {
+  margin: 0 0 1rem;
+}
+
+@media (max-width: 680px) {
+  .page {
+    width: min(100% - 1.25rem, 980px);
+  }
+
+  .accountGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .accountHeader {
+    align-items: flex-start;
+  }
+}

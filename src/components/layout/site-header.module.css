@@ -1,0 +1,193 @@
+.header {
+  position: relative;
+  z-index: 1;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.inner {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+}
+
+.topRow {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--color-yarn-blue-700);
+}
+
+.brandMark {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+}
+
+.brandText {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.brandText strong {
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: 1.22rem;
+  line-height: 1.1;
+}
+
+.brandText small {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.025em;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.actionLink {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.actionLink svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.cartLink {
+  border-color: var(--color-yarn-blue-200);
+  background: var(--color-yarn-blue-50);
+  color: var(--color-yarn-blue-800);
+}
+
+.navigation {
+  border-top: 1px solid rgb(228 234 241 / 70%);
+}
+
+.navigation ul {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 4vw, 3.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+
+.navigation a:hover,
+.navigation a:focus-visible,
+.actionLink:hover,
+.actionLink:focus-visible {
+  color: var(--color-yarn-blue-700);
+}
+
+.navigation a:focus-visible,
+.actionLink:focus-visible,
+.brand:focus-visible {
+  outline: 3px solid var(--color-yarn-blue-300);
+  outline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  /* Ở màn hình hẹp, menu cuộn ngang để vẫn giữ đủ các mục điều hướng. */
+  .inner {
+    width: min(100% - 1.25rem, 1200px);
+  }
+
+  .topRow {
+    min-height: 76px;
+  }
+
+  .navigation ul {
+    justify-content: flex-start;
+    gap: 1.4rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-yarn-blue-200) transparent;
+  }
+}
+
+@media (max-width: 440px) {
+  .topRow {
+    gap: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.5rem;
+  }
+
+  .brandMark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brandText strong {
+    font-size: 1rem;
+  }
+
+  .brandText small {
+    font-size: 0.66rem;
+  }
+
+  .actions {
+    gap: 0.25rem;
+  }
+
+  .actionLink {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .actionLink svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionLink,
+  .navigation a {
+    transition: none;
+  }
+}

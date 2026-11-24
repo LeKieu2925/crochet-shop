@@ -1,0 +1,28 @@
+.site {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-160%);
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-yarn-blue-800);
+  color: white;
+  font-weight: 600;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}

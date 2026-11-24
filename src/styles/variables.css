@@ -1,0 +1,28 @@
+:root {
+  color-scheme: light;
+
+  --color-yarn-blue-50: #eff6ff;
+  --color-yarn-blue-100: #dbeafe;
+  --color-yarn-blue-200: #bfdbfe;
+  --color-yarn-blue-300: #93c5fd;
+  --color-yarn-blue-400: #60a5fa;
+  --color-yarn-blue-500: #3b82f6;
+  --color-yarn-blue-600: #2563eb;
+  --color-yarn-blue-700: #1d4ed8;
+  --color-yarn-blue-800: #1e40af;
+  --color-yarn-blue-900: #1e3a8a;
+
+  --color-background: #f7f9fc;
+  --color-surface: #fffdf9;
+  --color-text: #253247;
+  --color-text-muted: #68778c;
+  --color-border: #e4eaf1;
+  --color-yarn-peach: #eaa889;
+
+  --gradient-yarn-blue: linear-gradient(120deg, #3b82f6 0%, #78b7df 100%);
+  /* Dùng cùng Arial cho nội dung, tiêu đề và các component Mantine. */
+  --font-family-base: Arial, sans-serif;
+
+  --radius-card: 1rem;
+  --shadow-soft: 0 10px 30px rgb(37 50 71 / 8%);
+}

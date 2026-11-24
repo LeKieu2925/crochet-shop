@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { requireSignedInUser } from "@/lib/auth/permissions";
+import { loadCart } from "@/services/cart-order.service";
+import { checkoutAction } from "./actions";
+import styles from "@/app/cart/shop-flow.module.css";
+
+const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { user, profile } = await requireSignedInUser();
+  let cart;
+  try { cart = await loadCart(user.id); } catch { return <main className={styles.page}><p className={styles.error}>Không thể tải giỏ hàng.</p></main>; }
+  if (!cart.length || cart.some((row) => !row.product)) redirect("/cart");
+  const params = await searchParams;
+  const total = cart.reduce((sum, row) => sum + Number(row.product!.price) * row.quantity, 0);
+  return <main className={styles.page}>
+    <h1>Thông tin nhận hàng</h1>
+    {params.error ? <p className={styles.error} role="alert">Thông tin chưa hợp lệ hoặc đặt hàng chưa thành công. Giỏ hàng vẫn được giữ lại.</p> : null}
+    <div className={styles.checkoutGrid}>
+      <form action={checkoutAction} className={styles.form}>
+        <label>Họ và tên người nhận<input name="name" defaultValue={profile.full_name} minLength={2} maxLength={100} required /></label>
+        <label>Số điện thoại<input name="phone" type="tel" defaultValue={profile.phone ?? ""} minLength={8} maxLength={20} required /></label>
+        <label>Địa chỉ giao hàng<textarea name="address" defaultValue={profile.default_address ?? ""} minLength={8} maxLength={500} required rows={3} /></label>
+        <label>Ghi chú<textarea name="note" maxLength={1000} rows={3} /></label>
+        <fieldset><legend>Thanh toán</legend><label className={styles.radio}><input type="radio" checked readOnly /> Thanh toán khi nhận hàng (COD)</label></fieldset>
+        <button className={styles.primary} type="submit">Xác nhận đặt hàng</button>
+      </form>
+      <section className={styles.summary}><h2>Đơn hàng</h2>{cart.map((row) => <p key={row.id}>{row.product!.name} × {row.quantity} <strong>{money.format(Number(row.product!.price) * row.quantity)}</strong></p>)}<p>Tổng thanh toán <strong>{money.format(total)}</strong></p><Link href="/cart">Quay lại giỏ hàng</Link></section>
+    </div>
+  </main>;
+}
