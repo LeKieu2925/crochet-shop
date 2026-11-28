@@ -40,24 +40,10 @@ export async function searchProducts(
 
   try {
     const supabase = await createClient();
-    const { data: activeCategories, error: categoriesError } = await supabase
-      .from("categories")
-      .select("id")
-      .eq("is_active", true);
-    if (categoriesError) {
-      console.error("Active product categories query failed:", categoriesError.message);
-      return { data: null, error: "Không thể tải danh mục sản phẩm." };
-    }
-    const activeCategoryIds = (activeCategories ?? []).map((category) => category.id);
-    if (activeCategoryIds.length === 0) return { data: [], error: null };
-    if (filters.categoryId && !activeCategoryIds.includes(filters.categoryId)) {
-      return { data: [], error: null };
-    }
-
     let query = supabase
       .from("products")
-      .select(productColumns)
-      .in("category_id", activeCategoryIds)
+      .select(`${productColumns}, categories!inner()`)
+      .eq("categories.is_active", true)
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 

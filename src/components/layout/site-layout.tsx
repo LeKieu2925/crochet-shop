@@ -14,7 +14,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       <a className={styles.skipLink} href="#main-content">
         Bỏ qua điều hướng
       </a>
-      <div className={styles.storeChrome}><SiteHeader /></div>
+      <div className={`${styles.storeChrome} ${styles.stickyHeader}`}><SiteHeader /></div>
       <div className={styles.content} id="main-content" tabIndex={-1}>
         {children}
       </div>

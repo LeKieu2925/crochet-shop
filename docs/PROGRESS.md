@@ -460,3 +460,17 @@ Gọi trực tiếp Gemini 3.8 Flash đã hết thời gian chờ, còn Gemini 3
 Tăng chiều rộng khung và chiều cao vùng tin nhắn theo kích thước màn hình. Giữ toàn bộ tin nhắn của cuộc trò chuyện đang mở và giữ vị trí đọc khi người dùng cuộn lên xem tin cũ.
 
 TypeScript, ESLint cho component và kiểm tra diff đạt. Trang `/chatbot` trả HTTP 200 trên máy local. Chrome headless chưa mở được cổng kiểm thử nên chưa xác nhận trực quan trên desktop và mobile.
+
+### Rà soát hiệu năng cửa hàng trên Vercel — 2026-11-28
+
+Qua hai lượt đo trước khi sửa, trang chủ mất 1,88–3,70 giây đến khi nhận header, trang sản phẩm mất 0,87–1,53 giây. Phần banner trang chủ nay có thể hiển thị trong lúc dữ liệu các mục bên dưới đang tải. Danh sách và API sản phẩm gộp hai truy vấn nối tiếp thành một truy vấn nối danh mục đang hoạt động.
+
+Ba lượt so sánh trên Supabase cho cùng kết quả. TypeScript, lint, production build và kiểm tra diff đạt. Bản production local tải trang chủ, trang sản phẩm và API sản phẩm, đồng thời chuyển khách chưa đăng nhập khỏi trang Admin. Chưa đo lại trên Vercel sau thay đổi hoặc đo luồng Admin có phiên đăng nhập.
+
+Tách thêm các vùng chờ trên trang chủ để danh mục, sản phẩm nổi bật, sản phẩm mới, khuyến mãi và nội dung học móc có thể hiển thị theo tiến độ từng truy vấn. Bản production local xác nhận HTML có các vùng streaming riêng, API trả 2 sản phẩm và trang sản phẩm có đủ liên kết tương ứng. TypeScript, lint và build đạt.
+
+### Cập nhật giao diện tài khoản — 2026-11-28
+
+Trang đăng nhập và đăng ký khách hàng dùng chung bố cục có ảnh len và chuyển sang một cột trên màn hình nhỏ. Trang tài khoản làm nổi bật thông tin hồ sơ, Việt hóa vai trò và bổ sung nhãn trạng thái đơn đang chuẩn bị.
+
+Production build, ESLint và kiểm tra diff đạt. HTTP local xác nhận đăng nhập, đăng ký và đăng nhập Admin trả 200, /account chuyển khách chưa đăng nhập sang trang đăng nhập. Chưa kiểm thử trực quan hoặc kiểm thử bằng phiên khách hàng đã đăng nhập.

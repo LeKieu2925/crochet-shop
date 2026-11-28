@@ -11,6 +11,13 @@
   flex-direction: column;
 }
 
+.stickyHeader {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  background-color: var(--color-background);
+}
+
 .skipLink {
   position: fixed;
   z-index: 10;

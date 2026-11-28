@@ -11,6 +11,7 @@ import styles from "./account.module.css";
 const orderStatusLabels: Record<string, string> = {
   PENDING: "Chờ xác nhận",
   CONFIRMED: "Đã xác nhận",
+  PREPARING: "Đang chuẩn bị",
   SHIPPING: "Đang giao",
   COMPLETED: "Hoàn thành",
   CANCELLED: "Đã hủy",
@@ -33,21 +34,26 @@ export default async function AccountPage({
     getRecentOrders(supabase, user.id),
     getFavoriteItems(supabase, user.id),
   ]);
+  const displayName = profile.full_name?.trim() || "Tài khoản của bạn";
+  const initial = Array.from((profile.full_name?.trim() || user.email || "C").toLocaleUpperCase("vi"))[0];
 
   return (
     <main className={styles.page}>
-      <div className={styles.accountHeader}>
-        <div>
-          <h1 className={styles.heading}>Tài khoản của bạn</h1>
-          <div className={styles.identity}>
-            <p className={styles.email}>{user.email}</p>
-            <span className={`${styles.roleBadge} ${profile.role === "ADMIN" ? styles.adminRole : styles.userRole}`}>
-              {profile.role}
-            </span>
+      <header className={styles.accountHeader}>
+        <div className={styles.profileSummary}>
+          <span className={styles.profileInitial} aria-hidden="true">{initial}</span>
+          <div className={styles.profileDetails}>
+            <h1 className={styles.heading}>{displayName}</h1>
+            <div className={styles.identity}>
+              <p className={styles.email}>{user.email}</p>
+              <span className={`${styles.roleBadge} ${profile.role === "ADMIN" ? styles.adminRole : styles.userRole}`}>
+                {profile.role === "ADMIN" ? "Quản trị viên" : "Thành viên"}
+              </span>
+            </div>
           </div>
         </div>
         <SignOutButton />
-      </div>
+      </header>
 
       {params.notice === "admin-only" ? (
         <p className={styles.notice} role="status">Khu vực này chỉ dành cho quản trị viên.</p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { safeInternalPath } from "@/lib/auth/redirects";
 import { SignInForm } from "@/components/account/account-forms";
+import { AccountAuthLayout } from "@/components/account/account-auth-layout";
 import styles from "../account.module.css";
 
 const notices: Record<string, string> = {
@@ -27,10 +28,7 @@ export default async function AccountLoginPage({
   }
 
   return (
-    <main className={styles.page}>
-      <section className={styles.authCard} aria-labelledby="account-login-title">
-        <h1 id="account-login-title" className={styles.heading}>Đăng nhập</h1>
-        <p className={styles.description}>Đăng nhập để quản lý hồ sơ và các hoạt động của bạn.</p>
+    <AccountAuthLayout title="Đăng nhập" description="Đăng nhập để quản lý hồ sơ và xem đơn hàng của bạn.">
         {params.notice && notices[params.notice] ? (
           <p className={styles.notice} role="status">{notices[params.notice]}</p>
         ) : null}
@@ -38,7 +36,6 @@ export default async function AccountLoginPage({
         <p className={styles.formFooter}>
           Quản trị viên? <Link href="/admin-login">Đăng nhập Admin</Link>
         </p>
-      </section>
-    </main>
+    </AccountAuthLayout>
   );
 }

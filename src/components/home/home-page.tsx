@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { HomeChartbox } from "@/components/home/home-chartbox";
 import { HomeCharts } from "@/components/home/home-charts";
 import { HomeCategories } from "@/components/home/home-categories";
@@ -9,35 +10,60 @@ import { getProductCategories, searchProducts } from "@/services/product.service
 import { getLearningHighlights } from "@/services/learning.service";
 import { getCurrentPublicPromotions } from "@/services/promotion.service";
 
-export async function HomePage() {
-  const [categories, featured, newest, learning, promotions] = await Promise.all([
-    getProductCategories(),
-    searchProducts({ featured: true, limit: 3 }),
-    searchProducts({ newest: true, limit: 3 }),
-    getLearningHighlights(),
-    getCurrentPublicPromotions(),
-  ]);
+export function HomePage() {
+  const categories = getProductCategories();
+  const featured = searchProducts({ featured: true, limit: 3 });
+  const newest = searchProducts({ newest: true, limit: 3 });
+  const promotions = getCurrentPublicPromotions();
+  const learning = getLearningHighlights();
 
   return (
     <main>
       <HomeHero />
-      <HomeCategories categories={categories.data ?? []} />
-      <HomeProducts
-        title="Sản phẩm nổi bật"
-        products={featured.data ?? []}
-        error={featured.error ?? categories.error ?? undefined}
-        variant="featured"
-      />
-      <HomeProducts
-        title="Sản phẩm mới"
-        products={newest.data ?? []}
-        error={newest.error ?? categories.error ?? undefined}
-        variant="new"
-      />
-      <HomePromotion promotions={promotions} />
-      <HomeTutorials lessons={learning.lessons} />
-      <HomeCharts charts={learning.charts} />
+      <Suspense fallback={null}>
+        <CategorySection result={categories} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ProductSection result={featured} title="Sản phẩm nổi bật" variant="featured" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ProductSection result={newest} title="Sản phẩm mới" variant="new" />
+      </Suspense>
+      <Suspense fallback={null}>
+        <PromotionSection result={promotions} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <LearningSection result={learning} />
+      </Suspense>
       <HomeChartbox />
     </main>
+  );
+}
+
+async function CategorySection({ result }: { result: ReturnType<typeof getProductCategories> }) {
+  const categories = await result;
+  return <HomeCategories categories={categories.data ?? []} />;
+}
+
+async function ProductSection({ result, title, variant }: {
+  result: ReturnType<typeof searchProducts>;
+  title: string;
+  variant: "featured" | "new";
+}) {
+  const { data, error } = await result;
+  return <HomeProducts title={title} products={data ?? []} error={error ?? undefined} variant={variant} />;
+}
+
+async function PromotionSection({ result }: { result: ReturnType<typeof getCurrentPublicPromotions> }) {
+  return <HomePromotion promotions={await result} />;
+}
+
+async function LearningSection({ result }: { result: ReturnType<typeof getLearningHighlights> }) {
+  const learning = await result;
+  return (
+    <>
+      <HomeTutorials lessons={learning.lessons} />
+      <HomeCharts charts={learning.charts} />
+    </>
   );
 }
