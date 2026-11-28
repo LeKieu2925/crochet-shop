@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar, Badge, Button, Group, Modal, Pagination, Select, Stack, Table, Text, TextInput, Textarea } from "@mantine/core";
 import { updateAdminUserAction } from "@/app/admin/actions";
+import { orderLabels } from "@/lib/order-status";
 import type { AccountActionState } from "@/types/account";
 import type { getAdminUsers } from "@/services/admin.service";
 import styles from "@/app/admin/users/admin-users.module.css";
@@ -15,7 +16,6 @@ type RoleFilter = "USER" | "ADMIN" | "";
 type ActiveFilter = "active" | "inactive" | "";
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const dateTime = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
-const orderLabels: Record<string, string> = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", PREPARING: "Đang chuẩn bị", SHIPPING: "Đang giao", COMPLETED: "Đã giao", CANCELLED: "Đã hủy" };
 
 export function AdminUserManager({ users, page, pageCount, total, query, role, active, actorId }: {
   users: UserRow[]; page: number; pageCount: number; total: number; query: string; role: RoleFilter; active: ActiveFilter; actorId: string;

@@ -1019,6 +1019,10 @@ export type Database = {
         Args: { p_order_id: string; p_next_status: Database["public"]["Enums"]["order_status"]; p_actor_id: string }
         Returns: { previous_status: Database["public"]["Enums"]["order_status"]; new_status: Database["public"]["Enums"]["order_status"]; changed: boolean }[]
       }
+      customer_transition_order_status: {
+        Args: { p_order_id: string; p_next_status: Database["public"]["Enums"]["order_status"]; p_actor_id: string; p_reason: string | null }
+        Returns: { previous_status: Database["public"]["Enums"]["order_status"]; new_status: Database["public"]["Enums"]["order_status"]; changed: boolean }[]
+      }
       admin_transition_payment_status: {
         Args: { p_order_id: string; p_next_status: Database["public"]["Enums"]["payment_status"]; p_actor_id: string }
         Returns: { previous_status: Database["public"]["Enums"]["payment_status"]; new_status: Database["public"]["Enums"]["payment_status"]; changed: boolean }[]
@@ -1034,6 +1038,9 @@ export type Database = {
         | "SHIPPING"
         | "COMPLETED"
         | "CANCELLED"
+        | "RETURN_REQUESTED"
+        | "RETURNED"
+        | "RETURN_REJECTED"
       payment_method: "COD" | "BANK_TRANSFER"
       payment_status: "UNPAID" | "PAID" | "REFUNDED"
       skill_level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED"
@@ -1174,6 +1181,9 @@ export const Constants = {
         "SHIPPING",
         "COMPLETED",
         "CANCELLED",
+        "RETURN_REQUESTED",
+        "RETURNED",
+        "RETURN_REJECTED",
       ],
       payment_method: ["COD", "BANK_TRANSFER"],
       payment_status: ["UNPAID", "PAID", "REFUNDED"],

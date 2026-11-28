@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Button, Group, Stack, TextInput, Textarea } from "@mantine/core";
 import type { AccountActionState } from "@/types/account";
 import type { Category } from "@/types/catalog";
+import { adminOrderActions, type OrderStatus, type PaymentStatus } from "@/lib/order-status";
 import { deleteCategoryAction, saveCategoryAction, saveLearningContentAction, setCategoryActiveAction, setContentPublishedAction, updateOrderPaymentStatusAction, updateOrderStatusAction } from "@/app/admin/actions";
 
 type RecordData = Record<string, unknown>;
@@ -66,12 +67,33 @@ function jsonText(value: unknown) { return value == null ? "" : typeof value ===
 
 export function ContentStatus({ kind, id, published }: { kind: "lesson" | "chart"; id: string; published: boolean }) { return <ConfirmForm action={setContentPublishedAction} fields={{ kind, id, published: String(!published) }} label={published ? "Ẩn nội dung" : "Xuất bản"} confirmMessage={published ? "Ẩn nội dung này khỏi người dùng? Dữ liệu vẫn được giữ lại." : "Xuất bản nội dung này?"} dangerous={published} />; }
 
-export function OrderStatusForm({ id, status }: { id: string; status: string }) {
+const orderConfirmMessages: Partial<Record<OrderStatus, string>> = {
+  CANCELLED: "Hủy đơn hàng và hoàn số lượng về tồn kho?",
+  RETURNED: "Xác nhận cửa hàng đã nhận hàng trả?",
+  RETURN_REJECTED: "Từ chối yêu cầu trả hàng này?",
+};
+
+export function OrderStatusForm({ id, status, payment }: { id: string; status: OrderStatus; payment: PaymentStatus }) {
   const [state, action, pending] = useActionState(updateOrderStatusAction, null);
-  const next = status === "PENDING" ? ["CONFIRMED", "CANCELLED"] : status === "CONFIRMED" ? ["PREPARING", "CANCELLED"] : status === "PREPARING" ? ["SHIPPING", "CANCELLED"] : status === "SHIPPING" ? ["COMPLETED"] : [];
-  if (["COMPLETED", "CANCELLED"].includes(status)) return <span className="admin-muted">Đơn đã kết thúc</span>;
-  const label: Record<string, string> = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", PREPARING: "Đang chuẩn bị hàng", SHIPPING: "Đang giao hàng", COMPLETED: "Đã giao hàng", CANCELLED: "Đã hủy" };
-  return <form action={action} className="admin-inline-form" onSubmit={(event) => { const form = event.currentTarget; if (new FormData(form).get("status") === "CANCELLED" && !window.confirm("Hủy đơn hàng và hoàn số lượng về tồn kho?")) event.preventDefault(); }}><input type="hidden" name="id" value={id} /><select aria-label="Trạng thái đơn hàng tiếp theo" name="status" defaultValue={next[0]}>{next.map((value) => <option key={value} value={value}>{label[value]}</option>)}</select><button className="admin-button-secondary" disabled={pending}>Cập nhật</button><Feedback state={state} /></form>;
+  const next = Object.entries(adminOrderActions[status] ?? {});
+  if (!next.length) return null;
+
+  return <form action={action} className="admin-inline-form" onSubmit={(event) => {
+    const nextStatus = new FormData(event.currentTarget).get("status") as OrderStatus;
+    const message = orderConfirmMessages[nextStatus];
+    if (message && !window.confirm(message)) event.preventDefault();
+  }}>
+    <input type="hidden" name="id" value={id} />
+    <select aria-label="Thao tác với đơn hàng" name="status" defaultValue="" required>
+      <option value="" disabled>Chọn thao tác</option>
+      {next.map(([value, label]) => {
+        const requiresRefund = payment === "PAID" && (value === "CANCELLED" || value === "RETURNED");
+        return <option key={value} value={value} disabled={requiresRefund}>{label}{requiresRefund ? " (cần hoàn tiền)" : ""}</option>;
+      })}
+    </select>
+    <button className="admin-button-secondary" disabled={pending}>Cập nhật</button>
+    <Feedback state={state} />
+  </form>;
 }
 
 export function OrderPaymentStatusForm({ id, status }: { id: string; status: string }) {

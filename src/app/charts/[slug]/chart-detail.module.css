@@ -1,0 +1,162 @@
+.page {
+  width: min(100% - 2 * var(--page-gutter), 72rem);
+  margin-inline: auto;
+  padding-block: clamp(var(--space-4), 3vw, var(--space-8)) var(--space-12);
+}
+
+.backLink,
+.askLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: .55rem .85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-yarn-blue-800);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.backLink { margin-bottom: var(--space-4); }
+.backLink:hover { background: var(--color-yarn-blue-50); }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "intro" "preview";
+  align-items: center;
+  gap: clamp(var(--space-4), 3vw, var(--space-8));
+  padding: clamp(var(--space-4), 3vw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.intro {
+  grid-area: intro;
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.intro h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-page);
+  line-height: var(--line-heading);
+  letter-spacing: -.025em;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: var(--line-reading);
+  white-space: pre-line;
+}
+
+.tags, .metadata, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.metadata {
+  gap: var(--space-2) var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-meta);
+}
+
+.actions { align-items: start; }
+.actions > div { margin-top: 0; }
+.actions :is(button, a) { min-height: 44px; }
+.actions button:hover:not(:disabled), .actions a:hover { filter: brightness(.94); }
+.actions button:disabled { cursor: wait; opacity: .72; }
+.askLink:hover { border-color: var(--color-yarn-blue-400); background: var(--color-yarn-blue-50); }
+
+.preview, .galleryImage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-media);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.preview { grid-area: preview; aspect-ratio: 1; }
+.preview img, .galleryImage img { object-fit: contain; }
+
+.openImage {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2) auto;
+  padding: .4rem .6rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-yarn-blue-800);
+  font-size: var(--text-meta);
+  font-weight: 600;
+}
+
+.preview:hover .openImage { background: var(--color-yarn-blue-100); }
+
+.content {
+  display: grid;
+  max-width: 60rem;
+  gap: var(--space-4);
+  margin: var(--space-6) auto 0;
+  overflow-wrap: anywhere;
+}
+
+.content > section {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+}
+
+.content :is(ol, dl) p { margin: 0; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.galleryImage { aspect-ratio: 4 / 3; }
+.galleryImage:hover { border-color: var(--color-yarn-blue-600); }
+.pdf { margin-top: var(--space-4); aspect-ratio: 4 / 3; }
+
+.related {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-yarn-blue-50);
+  color: var(--color-yarn-blue-800);
+  text-decoration: none;
+}
+
+.related a:hover { background: var(--color-yarn-blue-100); }
+
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "preview intro"; }
+}
+
+@media (min-width: 40rem) {
+  .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

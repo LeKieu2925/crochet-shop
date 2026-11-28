@@ -28,10 +28,9 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
           <div className={styles.detailGallery}>{images.length ? images.map((image, index) => <div key={image} className={styles.detailImage}><StoreImage src={image} alt={`${product.name} – hình ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 25vw" /></div>) : <div className={styles.detailImage}><StoreImage alt={product.name} fill /></div>}</div>
           <div className={styles.detailInfo}>
             <h1>{product.name}</h1>
-            <p><strong>{priceFormatter.format(product.price)}</strong>{product.original_price && product.original_price > product.price ? <> <del>{priceFormatter.format(product.original_price)}</del></> : null}</p>
+            <p className={styles.detailPrice}><strong>{priceFormatter.format(product.price)}</strong>{product.original_price && product.original_price > product.price ? <del>{priceFormatter.format(product.original_price)}</del> : null}</p>
             <p className={product.stock > 0 ? styles.stockAvailable : styles.stockUnavailable}>{product.stock > 0 ? `Còn ${product.stock} sản phẩm` : "Sản phẩm hiện đã hết hàng."}</p>
             {product.material ? <p><strong>Chất liệu:</strong> {product.material}</p> : null}
-            {colors.length ? <p><strong>Màu sắc:</strong> {colors.join(", ")}</p> : null}
             {product.description ? <p>{product.description}</p> : null}
             <AddToCartForm key={product.id} productId={product.id} stock={product.stock} colors={colors} />
           </div>

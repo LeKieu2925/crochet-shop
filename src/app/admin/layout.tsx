@@ -1,9 +1,16 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { NavigationPending } from "@/components/layout/navigation-pending";
+import { PendingOrderIndicator } from "@/components/admin/pending-order-indicator";
+import { getPendingOrderCount } from "@/services/admin.service";
 import styles from "./admin.module.css";
+
+async function PendingOrderNavCount() {
+  const count = await getPendingOrderCount().catch(() => null);
+  return <PendingOrderIndicator count={count} />;
+}
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
@@ -12,7 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <Link href="/admin/products">Quản lý sản phẩm<NavigationPending /></Link>
         <Link href="/admin/products/new">Thêm sản phẩm<NavigationPending /></Link>
         <Link href="/admin/categories">Danh mục<NavigationPending /></Link>
-        <Link href="/admin/orders">Đơn hàng<NavigationPending /></Link>
+        <Link href="/admin/orders">Đơn hàng <Suspense fallback={null}><PendingOrderNavCount /></Suspense><NavigationPending /></Link>
         <Link href="/admin/users">Người dùng<NavigationPending /></Link>
         <Link href="/admin/lessons">Bài hướng dẫn<NavigationPending /></Link>
         <Link href="/admin/charts">Thư viện Chart<NavigationPending /></Link>

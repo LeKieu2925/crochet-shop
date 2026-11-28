@@ -1,5 +1,6 @@
 import { requireSignedInUser } from "@/lib/auth/permissions";
 import { Suspense } from "react";
+import Link from "next/link";
 import { AccountSkeleton } from "./account-skeleton";
 import {
   FavoriteList,
@@ -9,16 +10,8 @@ import {
 } from "@/components/account/account-forms";
 import { getFavoriteItems, getRecentOrders } from "@/services/account.service";
 import { RetryDataButton } from "@/components/layout/catalog-navigation";
+import { orderLabels } from "@/lib/order-status";
 import styles from "./account.module.css";
-
-const orderStatusLabels: Record<string, string> = {
-  PENDING: "Chờ xác nhận",
-  CONFIRMED: "Đã xác nhận",
-  PREPARING: "Đang chuẩn bị",
-  SHIPPING: "Đang giao",
-  COMPLETED: "Hoàn thành",
-  CANCELLED: "Đã hủy",
-};
 
 const currency = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -91,14 +84,15 @@ async function AccountContent({ account: { supabase, user, profile }, searchPara
       <div className={styles.accountGrid}>
         <section className={styles.section} aria-labelledby="orders-title">
           <h2 id="orders-title">Lịch sử mua hàng</h2>
+          <p><Link href="/account/orders">Xem tất cả đơn hàng</Link></p>
           {orders.error ? <div className={styles.notice} role="alert"><p>{orders.error}</p><RetryDataButton /></div> : null}
           {orders.data?.length ? (
             <ul className={styles.orderList}>
               {orders.data.map((order) => (
                 <li key={order.id} className={styles.orderItem}>
                   <div>
-                    <strong>{order.order_code}</strong>
-                    <span>{orderStatusLabels[order.status] ?? order.status}</span>
+                    <Link href={`/account/orders/${order.id}`}><strong>{order.order_code}</strong></Link>
+                    <span>{orderLabels[order.status]}</span>
                   </div>
                   <span>{currency.format(order.total_amount)}</span>
                 </li>

@@ -5,14 +5,15 @@ import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BarChart, LineChart, PieChart } from "@mantine/charts";
 import { Badge, Button, Card, Group, Table, Text, Title } from "@mantine/core";
+import { orderLabels } from "@/lib/order-status";
 import type { DashboardAnalytics, DashboardFilters } from "@/services/admin-dashboard.service";
 import styles from "@/app/admin/dashboard.module.css";
 
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat("vi-VN");
-const statusNames: Record<string, string> = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", PREPARING: "Đang chuẩn bị", SHIPPING: "Đang giao", COMPLETED: "Hoàn thành", CANCELLED: "Đã hủy" };
+const statusNames: Record<string, string> = orderLabels;
 const methodNames: Record<string, string> = { COD: "COD", BANK_TRANSFER: "Chuyển khoản" };
-const statusColors: Record<string, string> = { PENDING: "yellow.6", CONFIRMED: "blue.6", PREPARING: "cyan.6", SHIPPING: "indigo.6", COMPLETED: "green.6", CANCELLED: "red.6" };
+const statusColors: Record<string, string> = { PENDING: "yellow.6", CONFIRMED: "blue.6", PREPARING: "cyan.6", SHIPPING: "indigo.6", COMPLETED: "green.6", CANCELLED: "red.6", RETURN_REQUESTED: "orange.6", RETURNED: "grape.6", RETURN_REJECTED: "gray.6" };
 const periodNames = { today: "Hôm nay", "7d": "7 ngày gần nhất", "30d": "30 ngày gần nhất", month: "Tháng này", year: "Năm nay", custom: "Khoảng tùy chỉnh" };
 
 export function AdminDashboard({ analytics, filters }: { analytics: DashboardAnalytics; filters: DashboardFilters }) {

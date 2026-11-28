@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { Button, Modal, Stack, Table, Text } from "@mantine/core";
 import { OrderPaymentStatusForm, OrderStatusForm } from "@/components/admin/admin-controls";
+import { orderHistoryLabel, orderLabels, paymentLabels } from "@/lib/order-status";
 import type { getAdminOrders } from "@/services/admin.service";
 
 type Order = Awaited<ReturnType<typeof getAdminOrders>>["data"][number];
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
-const orderLabels: Record<string, string> = { PENDING: "Chờ xác nhận", CONFIRMED: "Đã xác nhận", PREPARING: "Đang chuẩn bị hàng", SHIPPING: "Đang giao hàng", COMPLETED: "Đã giao hàng", CANCELLED: "Đã hủy" };
-const paymentLabels: Record<string, string> = { UNPAID: "Chưa thanh toán", PAID: "Đã thanh toán", REFUNDED: "Đã hoàn tiền" };
 const dateTime = (value: string) => new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(value));
 
 export function AdminOrdersManager({ orders, historyAvailable }: { orders: Order[]; historyAvailable: boolean }) {
-  const [selected, setSelected] = useState<Order | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = orders.find((order) => order.id === selectedId);
   return <>
     <div className="admin-panel" style={{ overflowX: "auto" }}>
       <Table.ScrollContainer minWidth={1050}>
@@ -24,12 +24,20 @@ export function AdminOrdersManager({ orders, historyAvailable }: { orders: Order
             <Table.Td>{order.payment_method === "COD" ? "COD" : "Chuyển khoản"}<br/><span className="admin-badge">{paymentLabels[order.payment_status]}</span></Table.Td>
             <Table.Td>{money.format(order.total_amount)}</Table.Td>
             <Table.Td><span className="admin-badge">{orderLabels[order.status] ?? order.status}</span></Table.Td>
-            <Table.Td><Stack gap="xs"><Button size="xs" variant="light" onClick={() => setSelected(order)}>Chi tiết / In</Button>{historyAvailable ? <><OrderStatusForm id={order.id} status={order.status}/><OrderPaymentStatusForm id={order.id} status={order.payment_status}/></> : <small className="admin-muted">Cần áp dụng migration để cập nhật</small>}</Stack></Table.Td>
+            <Table.Td>
+              <Stack gap="xs">
+                <Button size="xs" variant="light" onClick={() => setSelectedId(order.id)}>Chi tiết / In</Button>
+                {historyAvailable ? <>
+                  <OrderStatusForm key={order.status} id={order.id} status={order.status} payment={order.payment_status} />
+                  {order.status !== "CANCELLED" && order.status !== "RETURNED" && <OrderPaymentStatusForm id={order.id} status={order.payment_status} />}
+                </> : <small className="admin-muted">Cần áp dụng migration để cập nhật</small>}
+              </Stack>
+            </Table.Td>
           </Table.Tr>)}</Table.Tbody>
         </Table>
       </Table.ScrollContainer>
     </div>
-    <Modal opened={selected !== null} onClose={() => setSelected(null)} title={selected ? `Đơn hàng ${selected.order_code}` : "Chi tiết đơn hàng"} size="xl" centered>
+    <Modal opened={Boolean(selected)} onClose={() => setSelectedId(null)} title={selected ? `Đơn hàng ${selected.order_code}` : "Chi tiết đơn hàng"} size="xl" centered>
       {selected ? <OrderDetails order={selected}/> : null}
     </Modal>
   </>;
@@ -56,7 +64,7 @@ function OrderDetails({ order }: { order: Order }) {
       </Stack>
       {order.note ? <p><strong>Ghi chú:</strong> {order.note}</p> : null}
       <h3>Lịch sử thay đổi</h3>
-      {order.history.length ? <ol>{order.history.map((entry) => <li key={entry.id}>{dateTime(entry.created_at)} — {entry.event_type === "ORDER" ? "Đơn hàng" : "Thanh toán"}: {entry.previous_status ?? "—"} → {entry.new_status}{entry.note ? ` (${entry.note})` : ""}</li>)}</ol> : <p>Chưa có lịch sử.</p>}
+      {order.history.length ? <ol>{order.history.map((entry) => <li key={entry.id}>{dateTime(entry.created_at)} — {entry.previous_status ? `${orderHistoryLabel(entry.previous_status, entry.event_type)} → ` : ""}{orderHistoryLabel(entry.new_status, entry.event_type)}{entry.note ? ` (${entry.note})` : ""}</li>)}</ol> : <p>Chưa có lịch sử.</p>}
     </div>
     <div className="admin-inline-form"><Button onClick={() => window.print()}>In chi tiết đơn hàng</Button></div>
   </>;

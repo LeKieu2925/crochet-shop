@@ -1,8 +1,12 @@
 import "server-only";
 
+import { cache } from "react";
 import type { User as AuthUser } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/types/database.types";
+import type { OrderStatus, PaymentStatus } from "@/lib/order-status";
+import { mapOrderMutationError } from "@/services/order.service";
+export { orderStatuses, paymentStatuses, type OrderStatus, type PaymentStatus } from "@/lib/order-status";
 
 async function fetchAllRows<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
   const pageSize = 500;
@@ -26,12 +30,8 @@ export async function getAdminCategoriesWithProductCounts() {
   }));
   return counted;
 }
-export type OrderStatus = Database["public"]["Enums"]["order_status"];
-export type PaymentStatus = Database["public"]["Enums"]["payment_status"];
-export const orderStatuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PREPARING", "SHIPPING", "COMPLETED", "CANCELLED"];
-export const paymentStatuses: PaymentStatus[] = ["UNPAID", "PAID", "REFUNDED"];
-
 export type AdminOrderFilters = {
+  queue?: "pending" | "managed";
   page?: number;
   query?: string;
   status?: OrderStatus;
@@ -40,12 +40,22 @@ export type AdminOrderFilters = {
   toDate?: string;
 };
 
+export const getPendingOrderCount = cache(async () => {
+  const { count, error } = await createAdminClient().from("orders").select("id", { count: "exact", head: true }).eq("status", "PENDING");
+  if (error) throw new Error("Không thể đếm đơn chờ xác nhận.");
+  return count ?? 0;
+});
+
 export async function getAdminOrders(filters: AdminOrderFilters = {}) {
   const db = createAdminClient();
   const pageSize = 25;
   const buildFilteredQuery = (head = false) => {
     let query = db.from("orders").select("*", { count: "exact", head });
-    if (filters.status) query = query.eq("status", filters.status);
+    if (filters.queue === "pending") query = query.eq("status", "PENDING");
+    else {
+      if (filters.queue === "managed") query = query.neq("status", "PENDING");
+      if (filters.status) query = query.eq("status", filters.status);
+    }
     if (filters.paymentStatus) query = query.eq("payment_status", filters.paymentStatus);
     if (filters.fromDate) query = query.gte("created_at", `${filters.fromDate}T00:00:00+07:00`);
     if (filters.toDate) {
@@ -133,7 +143,8 @@ export async function getAdminUsers(filters: AdminUserFilters = {}) {
   const start = (currentPage - 1) * pageSize;
   const data = filtered.slice(start, start + pageSize).map((profile) => {
     const userOrders = ordersByUser.get(profile.id) ?? [];
-    const paidCompletedOrders = userOrders.filter((order) => order.status === "COMPLETED" && order.payment_status === "PAID");
+    const paidCompletedOrders = userOrders.filter((order) =>
+      ["COMPLETED", "RETURN_REQUESTED", "RETURN_REJECTED"].includes(order.status) && order.payment_status === "PAID");
     const authUser = authById.get(profile.id);
     return {
       ...profile,
@@ -322,16 +333,4 @@ export async function changeAdminPaymentStatus(orderId: string, nextStatus: Paym
   const { data, error } = await db.rpc("admin_transition_payment_status", { p_order_id: orderId, p_next_status: nextStatus, p_actor_id: actorId });
   if (error) return { error: mapOrderMutationError(error.message) };
   return { error: null, changed: data?.[0]?.changed ?? false };
-}
-
-function mapOrderMutationError(message: string) {
-  if (message.includes("ADMIN_ACTOR_REQUIRED")) return "Phiên Admin không còn hợp lệ. Hãy đăng nhập lại bằng tài khoản Admin đang hoạt động.";
-  if (message.includes("PAYMENT_REFUND_REQUIRED")) return "Đơn đã thanh toán. Hãy ghi nhận hoàn tiền trước khi hủy đơn.";
-  if (message.includes("CANCELLED_ORDER_CANNOT_BE_PAID")) return "Không thể ghi nhận thanh toán cho đơn đã hủy.";
-  if (message.includes("ORDER_NOT_FOUND")) return "Không tìm thấy đơn hàng.";
-  if (message.includes("INVALID_ORDER_STATUS_TRANSITION")) return "Trạng thái đơn hàng không hợp lệ hoặc đã được cập nhật ở nơi khác.";
-  if (message.includes("INVALID_PAYMENT_STATUS_TRANSITION")) return "Chuyển trạng thái thanh toán không hợp lệ.";
-  if (message.includes("ORDER_PRODUCT_MISSING_CANNOT_RESTOCK")) return "Không thể hủy: có sản phẩm trong đơn không còn trong danh mục sản phẩm.";
-  if (message.includes("RESTOCK_FAILED_OR_OVERFLOW")) return "Không thể hoàn tồn kho do dữ liệu vừa thay đổi hoặc vượt giới hạn.";
-  return "Không thể cập nhật đơn hàng. Hãy tải lại trang và thử lại.";
 }

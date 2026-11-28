@@ -176,7 +176,16 @@ export async function updateOrderStatusAction(_state: AccountActionState, form: 
   try {
     const result = await changeAdminOrderStatus(id, status as (typeof orderStatuses)[number], user.id);
     if (result.error) return { kind: "error", message: result.error };
-    return done(result.changed ? "Đã cập nhật trạng thái đơn hàng." : "Đơn hàng đã ở trạng thái này.");
+    revalidatePath("/admin", "layout");
+    revalidatePath("/account");
+    revalidatePath("/account/orders");
+    revalidatePath(`/account/orders/${id}`);
+    if (status === "CANCELLED") {
+      revalidatePath("/");
+      revalidatePath("/products");
+      revalidatePath("/products/[slug]", "page");
+    }
+    return null;
   } catch (error) {
     if (error instanceof Error && error.message.includes("cần kiểm tra tồn kho thủ công")) return { kind: "error", message: error.message };
     return failed(error);
@@ -189,6 +198,8 @@ export async function updateOrderPaymentStatusAction(_state: AccountActionState,
   try {
     const result = await changeAdminPaymentStatus(id, status as (typeof paymentStatuses)[number], user.id);
     if (result.error) return { kind: "error", message: result.error };
+    revalidatePath("/account/orders");
+    revalidatePath(`/account/orders/${id}`);
     return done(result.changed ? "Đã cập nhật trạng thái thanh toán." : "Đơn hàng đã ở trạng thái thanh toán này.");
   } catch (error) { return failed(error); }
 }
