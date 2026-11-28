@@ -1,198 +1,34 @@
-.heroSection {
-  padding: 2rem 0 1.5rem;
-}
-
-.heroContainer {
-  overflow: visible;
-}
-
-.hero {
-  position: relative;
-  min-height: 480px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
-  align-items: center;
-  overflow: hidden;
-  padding: clamp(2rem, 6vw, 4.75rem);
-  border: 1px solid #d9e8f8;
-  border-radius: 2rem;
-  background:
-    radial-gradient(ellipse at 80% 12%, rgb(255 255 255 / 85%), transparent 34%),
-    linear-gradient(125deg, #edf6ff 0%, #f9fbff 54%, #fff7f0 100%);
-}
-
-.heroCopy {
-  position: relative;
-  z-index: 1;
-  max-width: 610px;
-}
-
-.heroBadge {
-  padding-inline: 0.9rem;
-  background: rgb(255 255 255 / 78%);
-  color: var(--color-yarn-blue-800);
-  font-size: 0.75rem;
-  letter-spacing: 0.035em;
-}
-
-.heroTitle {
-  max-width: 620px;
-  margin-top: 1.3rem;
-  color: var(--color-text);
-  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.055em;
-  text-wrap: balance;
-}
-
-.heroTitle span {
-  color: var(--color-yarn-blue-700);
-}
-
-.heroDescription {
-  max-width: 520px;
-  margin-top: 1.2rem;
-  color: var(--color-text-muted);
-  font-size: 1.08rem;
-  line-height: 1.75;
-}
-
-.heroActions {
-  margin-top: 1.8rem;
-  gap: 0.75rem;
-}
-
-.heroActions a:first-child {
-  background: var(--gradient-yarn-blue);
-  box-shadow: 0 10px 24px rgb(59 130 246 / 20%);
-}
-
-.heroNote {
-  margin-top: 1.25rem;
-  color: var(--color-text-muted);
-  font-size: 0.82rem;
-}
-
-.heroArtwork {
-  position: relative;
-  min-height: 340px;
-  display: grid;
-  place-items: center;
-}
-
-.artworkHalo {
-  position: absolute;
-  width: min(88%, 370px);
-  aspect-ratio: 1;
-  border: 1px solid rgb(111 159 208 / 20%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 255 255 / 75%) 0 43%, rgb(207 229 250 / 24%) 44% 66%, transparent 67%);
-}
-
-.yarnBall {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 380px);
-  filter: drop-shadow(0 22px 24px rgb(61 103 151 / 18%));
-  transform: rotate(-7deg);
-}
-
-.yarnBall svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-.floatNote {
-  position: absolute;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid rgb(255 255 255 / 85%);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 88%);
-  box-shadow: var(--shadow-soft);
-  color: var(--color-text);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.floatNoteTop {
-  top: 15%;
-  right: 0;
-}
-
-.floatNoteBottom {
-  bottom: 13%;
-  left: 2%;
-}
-
-.floatDot {
-  width: 0.58rem;
-  height: 0.58rem;
-  border-radius: 50%;
-  background: var(--color-yarn-peach);
-}
-
-.stitchMark {
-  color: var(--color-yarn-blue-600);
-  font-size: 1.1rem;
-}
-
-.sparkle {
-  position: absolute;
-  color: var(--color-yarn-peach);
-}
-
-.sparkleOne {
-  top: 17%;
-  left: 13%;
-  font-size: 1.8rem;
-}
-
-.sparkleTwo {
-  right: 11%;
-  bottom: 21%;
-  color: var(--color-yarn-blue-400);
-  font-size: 2rem;
+.heroSection { padding-top: var(--space-6); }
+.hero { display: grid; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--wash-leaf); }
+.heroCopy { align-self: center; padding: clamp(var(--space-6), 3.8vw, var(--space-12)); }
+.heroTitle { max-width: 18ch; color: var(--color-text); font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.75rem); font-weight: 600; line-height: var(--line-heading); letter-spacing: -.025em; text-wrap: balance; }
+.heroDescription { max-width: 48ch; margin-top: var(--space-3); color: var(--color-text-muted); font-size: var(--text-body); line-height: var(--line-reading); }
+.heroActions { margin-top: var(--space-6); gap: var(--space-3); }
+.heroArtwork { position: relative; min-width: 0; aspect-ratio: 3 / 2; overflow: hidden; background: var(--color-media); }
+.heroArtwork img { object-fit: cover; }
+@media (min-width: 48rem) {
+  .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .heroArtwork { min-height: 100%; aspect-ratio: 16 / 10; }
 }
 
 .section {
-  padding-block: clamp(3.75rem, 7vw, 6rem);
+  padding-block: clamp(var(--space-6), 2.8vw, var(--space-8));
 }
 
 .sectionTint {
-  background: linear-gradient(180deg, rgb(239 246 255 / 55%), rgb(247 249 252 / 20%));
+  background: var(--wash-soft);
 }
 
 .sectionHeading {
-  margin-bottom: 1.75rem;
-}
-
-.sectionEyebrow {
-  color: var(--color-yarn-blue-700);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  margin-bottom: var(--space-4);
 }
 
 .sectionTitle {
   color: var(--color-text);
-  font-size: clamp(1.75rem, 3vw, 2.55rem);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.15;
-}
-
-.sectionDescription {
-  max-width: 590px;
-  color: var(--color-text-muted);
-  font-size: 0.98rem;
-  line-height: 1.65;
+  font-size: var(--text-section);
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: var(--line-heading);
 }
 
 .sectionAction,
@@ -209,16 +45,11 @@
   text-decoration: none;
 }
 
-.categoryGrid,
-.productGrid,
-.tutorialGrid,
-.chartGrid {
-  margin-top: 1.5rem;
-}
-
 .categoryCard {
   position: relative;
-  min-height: 220px;
+  display: block;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: inherit;
@@ -227,13 +58,11 @@
 }
 
 .categoryCard:hover {
-  transform: translateY(-4px);
   border-color: var(--color-yarn-blue-200);
   box-shadow: var(--shadow-soft);
 }
 
 .categoryCard:focus-visible,
-.productCard:focus-within,
 .tutorialCard:focus-within,
 .chartCard:focus-within {
   outline: 3px solid var(--color-yarn-blue-300);
@@ -241,12 +70,12 @@
 }
 
 .categoryIcon {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  margin-bottom: 1.2rem;
-  border-radius: 17px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-card);
   background: var(--color-yarn-blue-50);
   color: var(--color-yarn-blue-700);
 }
@@ -266,32 +95,22 @@
 }
 
 .categoryTitle,
-.productTitle,
 .tutorialTitle,
 .chartTitle {
   color: var(--color-text);
-  font-size: 1.08rem;
-  font-weight: 700;
-  line-height: 1.35;
+  font-size: var(--text-card);
+  font-weight: 600;
+  line-height: var(--line-heading);
 }
 
 .categoryDetail {
-  max-width: 220px;
+  max-width: 46ch;
   margin-top: 0.45rem;
   color: var(--color-text-muted);
-  font-size: 0.83rem;
-  line-height: 1.5;
+  font-size: var(--text-meta);
+  line-height: 1.6;
 }
 
-.categoryArrow {
-  position: absolute;
-  right: 1.2rem;
-  bottom: 1rem;
-  color: var(--color-yarn-blue-600);
-  font-size: 1.15rem;
-}
-
-.productCard,
 .tutorialCard,
 .chartCard {
   overflow: hidden;
@@ -300,27 +119,11 @@
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.productCard:hover,
 .tutorialCard:hover,
 .chartCard:hover {
-  transform: translateY(-4px);
   box-shadow: var(--shadow-soft);
 }
 
-.productArtwork {
-  position: relative;
-  min-height: 225px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #eaf3ff;
-}
-
-.productArtwork[data-tone="peach"] { background: #fff0e8; }
-.productArtwork[data-tone="lavender"] { background: #f1efff; }
-.productArtwork[data-tone="sage"] { background: #edf6ee; }
-
-.productArtwork::before,
 .chartArtwork::before {
   position: absolute;
   width: 180px;
@@ -330,24 +133,6 @@
   content: "";
 }
 
-.productArtwork svg {
-  position: relative;
-  width: 78%;
-  max-width: 250px;
-  height: 165px;
-  fill: none;
-  stroke: #6f9ed0;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 4;
-  filter: drop-shadow(0 8px 7px rgb(67 100 140 / 12%));
-}
-
-.productArtwork[data-tone="peach"] svg { stroke: #c98e72; }
-.productArtwork[data-tone="lavender"] svg { stroke: #8b80bf; }
-.productArtwork[data-tone="sage"] svg { stroke: #719276; }
-
-.mockBadge,
 .chartLabel {
   position: absolute;
   z-index: 1;
@@ -357,7 +142,6 @@
   font-size: 0.67rem;
 }
 
-.productBody,
 .tutorialBody,
 .chartBody {
   display: flex;
@@ -372,30 +156,18 @@
   font-size: 0.77rem;
 }
 
-.productPrice {
-  color: var(--color-yarn-blue-800);
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.productBody > div {
-  width: 100%;
-  margin-top: 0.2rem;
-}
-
 .promotionSection {
-  padding-block: 1rem clamp(3.5rem, 6vw, 5rem);
+  padding-block: var(--space-4) var(--space-8);
 }
 
 .promotion {
   position: relative;
-  min-height: 280px;
   display: flex;
   align-items: center;
   overflow: hidden;
   padding: clamp(2rem, 5vw, 3.5rem);
-  border-radius: 1.75rem;
-  background: var(--gradient-yarn-blue);
+  border-radius: var(--radius-card);
+  background: var(--wash-deep);
   color: white;
 }
 
@@ -405,19 +177,10 @@
   max-width: 620px;
 }
 
-.promotionEyebrow {
-  color: #e3f0ff;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .promotionTitle {
   max-width: 560px;
-  margin-top: 0.65rem;
   color: white;
-  font-size: clamp(1.7rem, 3.5vw, 2.7rem);
+  font-size: var(--text-section);
   line-height: 1.15;
 }
 
@@ -427,6 +190,28 @@
   color: rgb(255 255 255 / 88%);
   line-height: 1.65;
 }
+
+.promotionCodes {
+  display: grid;
+  gap: .55rem;
+  max-width: 590px;
+  margin-bottom: 1.1rem;
+}
+
+.promotionCode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .15rem .7rem;
+  align-items: baseline;
+  padding: .65rem .8rem;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: .75rem;
+  background: rgb(255 255 255 / 12%);
+}
+
+.promotionCode strong { color: #fff; font-size: .9rem; letter-spacing: .05em; }
+.promotionCode span { overflow-wrap: anywhere; color: #fff; font-weight: 650; }
+.promotionCode small { grid-column: 1 / -1; color: rgb(255 255 255 / 84%); }
 
 .promotionDecor {
   position: absolute;
@@ -460,70 +245,12 @@
   position: relative;
   min-height: 190px;
   overflow: hidden;
-  background: linear-gradient(135deg, #e5f1ff, #f3f8ff);
-}
-
-.tutorialArtwork[data-tone="peach"] { background: linear-gradient(135deg, #fff0e7, #fff8f1); }
-.tutorialArtwork[data-tone="lavender"] { background: linear-gradient(135deg, #eeeaff, #f8f6ff); }
-
-.lessonNumber {
-  position: absolute;
-  top: 0.7rem;
-  right: 1rem;
-  color: rgb(46 91 145 / 20%);
-  font-size: 4rem;
-  font-weight: 700;
-  letter-spacing: -0.08em;
-}
-
-.lessonLoop,
-.lessonLoopSmall,
-.lessonThread {
-  position: absolute;
-  border: 7px solid rgb(89 139 192 / 75%);
-  border-radius: 50%;
-}
-
-.lessonLoop {
-  top: 2.5rem;
-  left: calc(50% - 40px);
-  width: 80px;
-  height: 80px;
-}
-
-.lessonLoopSmall {
-  top: 5.7rem;
-  left: calc(50% + 8px);
-  width: 54px;
-  height: 54px;
-  border-color: rgb(89 139 192 / 48%);
-}
-
-.lessonThread {
-  top: 7rem;
-  left: calc(50% - 65px);
-  width: 95px;
-  height: 24px;
-  border-width: 0 0 6px;
-  border-radius: 50%;
-  transform: rotate(-20deg);
-}
-
-.tutorialArtwork[data-tone="peach"] .lessonLoop,
-.tutorialArtwork[data-tone="peach"] .lessonLoopSmall,
-.tutorialArtwork[data-tone="peach"] .lessonThread { border-color: rgb(194 128 96 / 65%); }
-.tutorialArtwork[data-tone="lavender"] .lessonLoop,
-.tutorialArtwork[data-tone="lavender"] .lessonLoopSmall,
-.tutorialArtwork[data-tone="lavender"] .lessonThread { border-color: rgb(133 117 185 / 65%); }
-
-.tutorialTitle {
-  min-height: 2.8em;
-  font-size: 1rem;
+  background: var(--color-media);
 }
 
 .tutorialDuration {
   color: var(--color-text-muted);
-  font-size: 0.8rem;
+  font-size: var(--text-meta);
 }
 
 .chartArtwork {
@@ -532,10 +259,10 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #fff1e9;
+  background: var(--color-media);
 }
 
-.chartArtwork[data-tone="blue"] { background: #eaf3ff; }
+.chartArtwork[data-tone="blue"] { background: var(--color-yarn-blue-50); }
 
 .chartArtwork svg {
   position: relative;
@@ -544,187 +271,42 @@
   height: 155px;
 }
 
-.chartMotif {
-  fill: rgb(255 255 255 / 58%);
-  stroke: #c98e72;
-  stroke-width: 2;
-}
-
-.chartArtwork[data-tone="blue"] .chartMotif { stroke: #6f9ed0; }
-.chartMotif path { fill: none; }
-.chartMotif .chartCenter { fill: #e9a98e; stroke: none; }
-.chartArtwork[data-tone="blue"] .chartMotif .chartCenter { fill: #6f9ed0; }
-
 .chartTitle {
   margin-bottom: 0.2rem;
 }
 
-.chartboxSection {
-  padding-block: 1rem clamp(4rem, 8vw, 7rem);
-}
+.chartboxSection { padding-block: var(--space-4) var(--space-8); }
 
 .chartbox {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
-  gap: 3rem;
-  overflow: hidden;
-  padding: clamp(2rem, 6vw, 4.5rem);
-  border: 1px solid #dce8f4;
-  border-radius: 2rem;
-  background: linear-gradient(120deg, #f2f7ff 0%, #fffaf5 100%);
-}
-
-.chartboxCopy {
-  max-width: 550px;
-}
-
-.chartboxBadge {
-  color: var(--color-yarn-blue-800);
-}
-
-.chartboxTitle {
-  margin-top: 1rem;
-  color: var(--color-text);
-  font-size: clamp(1.8rem, 3.5vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-}
-
-.chartboxDescription {
-  margin-block: 1rem 1.3rem;
-  color: var(--color-text-muted);
-  font-size: 1rem;
-  line-height: 1.7;
-}
-
-.chartboxNote {
-  margin-top: 0.75rem;
-  color: var(--color-text-muted);
-  font-size: 0.72rem;
-}
-
-.chatPreview {
-  display: grid;
-  gap: 0.8rem;
-  padding: 1.1rem;
-  border: 1px solid rgb(255 255 255 / 80%);
-  border-radius: 1.25rem;
-  background: rgb(255 255 255 / 78%);
-  box-shadow: 0 18px 50px rgb(57 84 118 / 12%);
-  transform: rotate(1.5deg);
-}
-
-.chatTop {
   display: flex;
-  gap: 0.35rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.chatTop span {
-  width: 0.48rem;
-  height: 0.48rem;
-  border-radius: 50%;
-  background: #c9d9eb;
-}
-
-.chatTop span:first-child { background: #e9a98e; }
-
-.chatBubble {
-  max-width: 90%;
-  padding: 0.75rem 0.85rem;
-  border-radius: 1rem 1rem 1rem 0.25rem;
-  background: #eff6ff;
-  color: var(--color-text);
-  font-size: 0.82rem;
-  line-height: 1.5;
-}
-
-.chatBubbleUser {
-  justify-self: end;
-  border-radius: 1rem 1rem 0.25rem 1rem;
-  background: #e9f3ff;
-}
-
-.chatInput {
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  padding: 0.55rem 0.65rem 0.55rem 0.9rem;
+  gap: var(--space-3);
+  padding: clamp(var(--space-4), 3vw, var(--space-8));
   border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: #8995a5;
-  font-size: 0.75rem;
-}
-
-.chatInput b {
-  width: 1.6rem;
-  height: 1.6rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-yarn-blue-600);
-  color: white;
-}
-
-@media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1.1fr) minmax(250px, 0.9fr);
-  }
-
-  .heroArtwork { min-height: 300px; }
-
-  .chartbox { gap: 2rem; }
+  border-radius: var(--radius-card);
+  background: var(--wash-leaf);
 }
 
 @media (max-width: 700px) {
-  .hero {
-    grid-template-columns: 1fr;
-    padding: 2rem 1.4rem 1.2rem;
-    border-radius: 1.4rem;
-  }
 
-  .heroTitle { max-width: 560px; }
-
-  .heroArtwork {
-    min-height: 270px;
-    margin-top: 0.3rem;
-  }
-
-  .yarnBall { width: min(76%, 300px); }
-
-  .floatNoteTop { top: 8%; right: 1%; }
-  .floatNoteBottom { bottom: 7%; left: 1%; }
-
-  .sectionHeading { align-items: flex-start; }
-
-  .promotion { min-height: 320px; }
   .promotionOrbs { right: -4rem; opacity: 0.55; }
   .promotionDecor { right: -2rem; font-size: 14rem; }
 
-  .chartbox { grid-template-columns: 1fr; }
-  .chatPreview { max-width: 520px; width: 100%; margin-inline: auto; }
 }
 
 @media (max-width: 480px) {
-  .heroSection { padding-top: 0.8rem; }
-  .hero { padding-inline: 1.1rem; }
-  .heroActions { align-items: stretch; }
-  .heroActions a { flex: 1; }
-  .heroActions a :global(.mantine-Button-label) { white-space: normal; }
-
-  .section { padding-block: 3.5rem; }
-  .categoryCard { min-height: 205px; padding: 1rem; }
-  .categoryTitle { font-size: 0.98rem; }
-  .categoryDetail { font-size: 0.76rem; }
-  .productArtwork { min-height: 205px; }
+.heroActions a { flex: 1; }
   .promotion { padding: 1.7rem 1.3rem; }
-  .chartbox { padding: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .categoryCard,
-  .productCard,
   .tutorialCard,
   .chartCard { transition: none; }
 }
+
+.tutorialArtwork img { object-fit: contain; }
+.categoryPicture { position: relative; width: 100%; aspect-ratio: 4 / 3; margin-bottom: var(--space-3); overflow: hidden; border-radius: var(--radius-card); background: var(--color-media); }
+.categoryPicture img { object-fit: contain; }

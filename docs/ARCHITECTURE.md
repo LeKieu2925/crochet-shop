@@ -32,9 +32,9 @@ Server Components / Server Actions / Route Handlers
     |
     +------> Supabase PostgreSQL
     |
-    +------> Cloudflare R2
+    +------> Supabase Storage
     |
-    +------> xAI Responses API (Grok 4.7)
+    +------> Gemini API (`gemini-3.8-flash` qua `generateContent`)
 Dữ liệu được xử lý ở phía server trước khi trả kết quả về giao diện.
 Không để trình duyệt truy cập trực tiếp vào các thông tin bí mật.
 ## 3. Cấu trúc thư mục dự kiến
@@ -99,7 +99,6 @@ crochet-shop/
 │   │   └── admin/
 │   ├── lib/
 │   │   ├── supabase/
-│   │   ├── cloudflare/
 │   │   ├── ai/
 │   │   ├── auth/
 │   │   └── utils/
@@ -164,8 +163,8 @@ Chỉ tạo component riêng khi có nhu cầu thực tế.
 ### 4.3. src/lib/
 Chứa các cấu hình và tiện ích tích hợp bên ngoài.
 - supabase/: Khởi tạo Supabase Client.
-- cloudflare/: Cấu hình Cloudflare R2.
-- ai/: Cấu hình kết nối xAI.
+- supabase/: Khởi tạo client, truy cập PostgreSQL và Supabase Storage.
+- ai/: Tiện ích AI dùng chung (nếu có); Chartbox gọi Gemini trong service phía máy chủ.
 - auth/: Các tiện ích xác thực.
 - utils/: Hàm tiện ích dùng chung.
 Không đặt API Key trực tiếp trong các file này.
@@ -178,6 +177,7 @@ Ví dụ:
 - tutorial.service.ts: Xử lý bài hướng dẫn.
 - chart.service.ts: Xử lý Chart.
 - chatbot.service.ts: Xử lý yêu cầu AI.
+- admin-dashboard.service.ts: Lọc khoảng ngày, gọi RPC tổng hợp số liệu quản trị.
 Không để component giao diện trực tiếp chứa các truy vấn database phức tạp.
 ### 4.5. src/styles/
 Quản lý CSS dùng chung.
@@ -234,17 +234,15 @@ Giao diện phải hiện đại, sạch sẽ, dễ nhìn và responsive.
 - Chức năng quản trị sản phẩm kiểm tra `requireAdmin` ở từng Server Action/Route Handler. Migration repo hiện chỉ cấp quyền đọc `products` cho `anon`/`authenticated`; thao tác quản trị dùng Supabase Secret Key riêng phía server sau bước kiểm tra role. Không gắn cookie người dùng vào client đặc quyền; phải cấu hình `SUPABASE_SECRET_KEY` trước khi dùng mutation.
 - Tên bảng và cột PostgreSQL dùng `snake_case`; tên kiểu dữ liệu TypeScript trong ứng dụng dùng `PascalCase` và ánh xạ rõ ràng ở tầng dữ liệu.
 - Cấu trúc dữ liệu dự kiến và ERD được mô tả trong `docs/DATABASE.md`; tài liệu đó không thay thế việc kiểm tra schema của dự án Supabase thật.
-## 7. Quy tắc kết nối Cloudflare R2
-- Cấu hình tại src/lib/cloudflare/.
-- Upload và quản lý file thông qua server.
-- Kiểm tra loại file và dung lượng.
-- Không để lộ Access Key và Secret Access Key.
-- Tạo R2 API token giới hạn đúng bucket và quyền cần thiết cho upload ảnh sản phẩm.
-- Database lưu thông tin tham chiếu đến file khi cần.
-- Ảnh sản phẩm được tải qua `/api/admin/product-images`; các biến `CLOUDFLARE_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `R2_PUBLIC_BASE_URL` chỉ tồn tại phía server. URL ảnh được lưu trong `products.images` (JSONB); ẩn sản phẩm không xóa đối tượng trên R2.
+## 7. Quy tắc lưu ảnh trên Supabase Storage
+- Upload ảnh qua `/api/admin/product-images` ở phía server sau khi xác minh `requireAdmin`.
+- Bucket `product-images` là public để URL ảnh dùng được lâu dài; quyền upload không cấp cho `anon` hoặc trình duyệt.
+- Giới hạn file ở 5 MB và kiểm tra MIME type cùng chữ ký nội dung trước khi upload.
+- Supabase Secret Key chỉ được đọc ở server; không đưa khóa đặc quyền ra trình duyệt.
+- Database lưu URL ảnh trong `products.images` (JSONB); ẩn sản phẩm không xóa dữ liệu ảnh.
 ## 8. Quy tắc tích hợp AI
-- Cấu hình xAI tại src/lib/ai/.
-- Xử lý nghiệp vụ Chatbot tại src/services/chatbot.service.ts.
+- Cấu hình `GEMINI_API_KEY` trong biến môi trường máy chủ, không dùng tiền tố `NEXT_PUBLIC_`.
+- Xử lý nghiệp vụ Chartbox tại `src/services/chartbox.service.ts`; Route Handler `/api/chatbot` kiểm tra yêu cầu và chuyển tiếp nội dung đến Gemini.
 - Route API được đặt tại src/app/api/chatbot/route.ts.
 - API Key chỉ được sử dụng ở phía server.
 - Xử lý lỗi, timeout và giới hạn dữ liệu đầu vào.

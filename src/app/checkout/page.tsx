@@ -4,10 +4,11 @@ import { requireSignedInUser } from "@/lib/auth/permissions";
 import { loadCart } from "@/services/cart-order.service";
 import { checkoutAction } from "./actions";
 import styles from "@/app/cart/shop-flow.module.css";
+import { CouponBox } from "@/components/cart/coupon-box";
 
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 
-export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string; code?: string }> }) {
   const { user, profile } = await requireSignedInUser();
   let cart;
   try { cart = await loadCart(user.id); } catch { return <main className={styles.page}><p className={styles.error}>Không thể tải giỏ hàng.</p></main>; }
@@ -16,9 +17,12 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const total = cart.reduce((sum, row) => sum + Number(row.product!.price) * row.quantity, 0);
   return <main className={styles.page}>
     <h1>Thông tin nhận hàng</h1>
-    {params.error ? <p className={styles.error} role="alert">Thông tin chưa hợp lệ hoặc đặt hàng chưa thành công. Giỏ hàng vẫn được giữ lại.</p> : null}
+    {params.error === "coupon" ? <p className={styles.error} role="alert">Mã giảm giá vừa thay đổi hoặc không còn đủ điều kiện. Giỏ hàng vẫn được giữ lại; hãy kiểm tra lại mã.</p> : null}
+    {params.error === "inventory" ? <p className={styles.error} role="alert">Tồn kho vừa thay đổi hoặc giỏ hàng đã trống. Chưa tạo đơn; hãy kiểm tra lại giỏ hàng.</p> : null}
+    {params.error && !["coupon", "inventory"].includes(params.error) ? <p className={styles.error} role="alert">Thông tin chưa hợp lệ hoặc đặt hàng chưa thành công. Giỏ hàng vẫn được giữ lại.</p> : null}
     <div className={styles.checkoutGrid}>
       <form action={checkoutAction} className={styles.form}>
+        <CouponBox mode="checkout" initialCode={params.code}/>
         <label>Họ và tên người nhận<input name="name" defaultValue={profile.full_name} minLength={2} maxLength={100} required /></label>
         <label>Số điện thoại<input name="phone" type="tel" defaultValue={profile.phone ?? ""} minLength={8} maxLength={20} required /></label>
         <label>Địa chỉ giao hàng<textarea name="address" defaultValue={profile.default_address ?? ""} minLength={8} maxLength={500} required rows={3} /></label>

@@ -11,13 +11,13 @@ Nhiệm vụ:
 7. Hiển thị hình ảnh sản phẩm.
 8. Quản lý số lượng tồn kho.
 9. Xây dựng chức năng thêm, sửa, xóa sản phẩm dành cho Admin.
-10. Tích hợp Cloudflare R2 để lưu trữ hình ảnh nếu cấu hình chưa có.
+10. Tích hợp Supabase Storage để lưu trữ hình ảnh.
 
 Yêu cầu:
 - Truy vấn đúng bảng và trường trong CSDL hiện có.
 - Kiểm tra quyền Admin phía máy chủ.
 - Kiểm tra dữ liệu đầu vào.
 - Xử lý trường hợp sản phẩm hết hàng.
-- Không để lộ thông tin kết nối Cloudflare R2.
+- Không để lộ Supabase Secret key phía trình duyệt.
 
 Chia nhỏ từng chức năng, kiểm tra trước khi chuyển sang chức năng tiếp theo.

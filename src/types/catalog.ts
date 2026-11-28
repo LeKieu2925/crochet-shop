@@ -2,6 +2,8 @@ import type { Database } from "@/types/database.types";
 
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type Product = Database["public"]["Tables"]["products"]["Row"];
+export type ProductAttributeOption = Database["public"]["Tables"]["product_attribute_options"]["Row"];
+export type ProductAttributeOptionType = ProductAttributeOption["option_type"];
 
 export type ServiceErrorCode =
   | "SUPABASE_NOT_CONFIGURED"

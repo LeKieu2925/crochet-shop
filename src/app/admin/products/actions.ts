@@ -5,10 +5,50 @@ import { requireAdmin } from "@/lib/auth/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deactivateProduct, saveProduct } from "@/services/product.service";
 import type { AccountActionState } from "@/types/account";
+import type { ProductAttributeOptionType } from "@/types/catalog";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+export async function createProductAttributeOptionAction(formData: FormData) {
+  await requireAdmin();
+  const optionType = text(formData, "option_type") as ProductAttributeOptionType;
+  const name = text(formData, "name");
+  const hexInput = text(formData, "hex_code").toUpperCase();
+
+  if (optionType !== "COLOR" && optionType !== "MATERIAL") {
+    return { error: "Loại lựa chọn không hợp lệ." };
+  }
+  if (!name || name.length > 80 || name.includes(",") || (optionType === "COLOR" && name.length > 50)) {
+    return { error: "Tên lựa chọn không hợp lệ; tên màu tối đa 50 ký tự, chất liệu tối đa 80 ký tự và không chứa dấu phẩy." };
+  }
+  if (optionType === "COLOR" && !/^#[0-9A-F]{6}$/.test(hexInput)) {
+    return { error: "Màu sắc cần mã HEX đúng định dạng, ví dụ #E7A1B1." };
+  }
+
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin.from("product_attribute_options").insert({
+      option_type: optionType,
+      name,
+      hex_code: optionType === "COLOR" ? hexInput : null,
+    }).select("id, option_type, name, hex_code, sort_order, is_active, created_at").single();
+
+    if (error || !data) {
+      if (error?.code === "23505") return { error: "Tên lựa chọn này đã tồn tại." };
+      console.error("Admin product attribute option insert failed:", error?.message);
+      return { error: "Không lưu được lựa chọn. Kiểm tra cấu hình Supabase và thử lại." };
+    }
+
+    revalidatePath("/admin/products");
+    revalidatePath("/admin/products/new");
+    return { option: data };
+  } catch (error) {
+    console.error("Admin product attribute option request failed:", error);
+    return { error: "Không thể kết nối Supabase để lưu lựa chọn." };
+  }
 }
 
 export async function saveProductAction(

@@ -1,12 +1,28 @@
-.page { padding: 2rem 0 5rem; }
-.page h1 { margin: 1rem 0 2rem; }
-.formSection, .productEditor { margin: 1.5rem 0; padding: 1.25rem; border: 1px solid var(--mantine-color-gray-3); border-radius: 1rem; background: white; }
+.page { padding-bottom: var(--space-8); }
+.backLink { display: inline-block; margin-bottom: var(--space-2); color: var(--color-yarn-blue-800); font-size: var(--text-meta); }
+.formSection { margin: 1.5rem 0 2.5rem; padding: 1.25rem; border: 1px solid var(--mantine-color-gray-3); border-radius: 1rem; background: white; }
 .formSection { max-width: 56rem; }
 .formSection h2 { margin-top: 0; }
-.productList { display: grid; gap: 1rem; }
-.productEditor { display: grid; grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
-.details { padding: .5rem 0; }
-.details summary { margin-bottom: 1rem; color: var(--mantine-color-blue-7); cursor: pointer; font-weight: 700; }
-.deactivate { padding: .65rem 1rem; border: 0; border-radius: .5rem; background: var(--mantine-color-red-1); color: var(--mantine-color-red-8); cursor: pointer; }
-.page label select { display: block; width: 100%; height: 2.25rem; margin-top: .35rem; border: 1px solid var(--mantine-color-gray-4); border-radius: .5rem; background: white; }
-@media (max-width: 700px) { .productEditor { grid-template-columns: 1fr; } }
+.toolbar { display: grid; grid-template-columns: minmax(15rem, 2fr) repeat(3, minmax(10rem, 1fr)); gap: .8rem; align-items: end; margin-bottom: .8rem; padding: 1rem; border: 1px solid var(--mantine-color-gray-3); border-radius: .9rem; background: white; }
+.control { display: grid; min-width: 0; gap: .35rem; color: var(--mantine-color-dark-7); font-size: .82rem; font-weight: 650; }
+.control input, .control select { width: 100%; min-width: 0; height: 2.65rem; padding: 0 .7rem; border: 1px solid var(--mantine-color-gray-4); border-radius: .55rem; background: white; color: var(--mantine-color-dark-8); font: inherit; }
+.resultCount { grid-column: 1 / -1; margin: 0; color: var(--mantine-color-gray-7); font-size: .85rem; }
+.tableScroll { overflow-x: auto; border: 1px solid var(--mantine-color-gray-3); border-radius: .9rem; background: white; }
+.productTable { width: 100%; min-width: 760px; border-collapse: collapse; text-align: left; }
+.productTable th, .productTable td { padding: .9rem 1rem; border-bottom: 1px solid var(--mantine-color-gray-2); vertical-align: middle; }
+.productTable th { background: var(--mantine-color-gray-0); color: var(--mantine-color-gray-7); font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.productTable td { color: var(--mantine-color-dark-7); font-size: .88rem; }
+.productTable td:first-child { min-width: 13rem; }
+.productTable td:first-child strong, .productTable td:first-child small { display: block; }
+.productTable td:first-child small { margin-top: .2rem; color: var(--mantine-color-gray-6); font-size: .75rem; }
+.productTable tbody tr:last-child td { border-bottom: 0; }
+.productTable tbody tr:hover { background: var(--mantine-color-gray-0); }
+.rowActions { display: flex; align-items: center; gap: .55rem; white-space: nowrap; }
+.rowActions form { margin: 0; }
+.activeStatus, .inactiveStatus { display: inline-flex; padding: .28rem .6rem; border-radius: 999px; background: var(--mantine-color-green-0); color: var(--mantine-color-green-8); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+.inactiveStatus { background: var(--mantine-color-gray-1); color: var(--mantine-color-gray-7); }
+.hiddenNote { color: var(--mantine-color-gray-6); font-size: .78rem; }
+.emptyState, .error { padding: 1rem; border: 1px solid var(--mantine-color-gray-3); border-radius: .75rem; background: white; color: var(--mantine-color-gray-7); }
+.error { border-color: var(--mantine-color-red-3); color: var(--mantine-color-red-8); }
+@media (max-width: 900px) { .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .page { padding-top: 1.25rem; } .formSection { padding: .9rem; } .toolbar { grid-template-columns: 1fr; padding: .8rem; } .resultCount { grid-column: auto; } }

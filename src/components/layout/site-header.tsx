@@ -1,8 +1,14 @@
+import Form from "next/form";
 import Link from "next/link";
 import { siteNavigation } from "@/constants/site-navigation";
+import { isCurrentUserAdmin } from "@/lib/auth/permissions";
 import styles from "./site-header.module.css";
+import { MobileDrawer } from "./mobile-drawer";
+import { NavigationLink } from "./navigation-link";
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const showAdminLink = await isCurrentUserAdmin();
+
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -24,7 +30,21 @@ export function SiteHeader() {
             </span>
           </Link>
 
+          <Form action="/products" className={styles.search} role="search">
+            <input name="q" type="search" aria-label="Tìm sản phẩm" placeholder="Tìm len, kim móc, phụ kiện…" maxLength={100}/>
+            <button type="submit" aria-label="Tìm kiếm">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" /></svg>
+            </button>
+          </Form>
+
           <div className={styles.actions}>
+            {showAdminLink ? <Link className={`${styles.actionLink} ${styles.adminLink}`} href="/admin" aria-label="Vào trang quản trị Admin">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Admin</span>
+            </Link> : null}
             <Link className={styles.actionLink} href="/account" aria-label="Tài khoản">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="8" r="3.5" />
@@ -32,6 +52,11 @@ export function SiteHeader() {
               </svg>
               <span>Tài khoản</span>
             </Link>
+            <MobileDrawer title="Điều hướng chính" className={styles.mobileMenu} label={<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>}>
+              <nav className={styles.drawerNav} aria-label="Điều hướng chính">
+                {siteNavigation.map((item) => <NavigationLink key={item.href} href={item.href}>{item.label}</NavigationLink>)}
+              </nav>
+            </MobileDrawer>
             <Link className={`${styles.actionLink} ${styles.cartLink}`} href="/cart" aria-label="Giỏ hàng">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21 8H6" />
@@ -47,7 +72,7 @@ export function SiteHeader() {
           <ul>
             {siteNavigation.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>{item.label}</Link>
+                <NavigationLink href={item.href}>{item.label}</NavigationLink>
               </li>
             ))}
           </ul>

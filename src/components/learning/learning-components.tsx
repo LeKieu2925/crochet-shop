@@ -1,42 +1,61 @@
-import Image from "next/image";
+import Form from "next/form";
+import { StoreImage } from "@/components/layout/store-image";
 import Link from "next/link";
 import type { CrochetChart, Lesson } from "@/services/learning.service";
 import { isSafeMediaUrl } from "@/services/learning.service";
 import styles from "./learning.module.css";
+import catalogStyles from "@/components/products/products.module.css";
 
 const levels: Record<string, string> = { BEGINNER: "Cơ bản", INTERMEDIATE: "Trung cấp", ADVANCED: "Nâng cao" };
 
-export function LearningFilters({ action, query, level, topic, topics, topicLabel = "Chủ đề" }: { action: string; query?: string; level?: string; topic?: string; topics: string[]; topicLabel?: string }) {
-  return <form action={action} method="get" className={styles.filters}>
-    <label>Tìm bài học hoặc Chart<input name="q" type="search" maxLength={100} defaultValue={query} placeholder="Nhập từ khóa" /></label>
-    <label>Cấp độ<select name="level" defaultValue={level ?? ""}><option value="">Tất cả cấp độ</option><option value="BEGINNER">Cơ bản</option><option value="INTERMEDIATE">Trung cấp</option><option value="ADVANCED">Nâng cao</option></select></label>
-    <label>{topicLabel}<select name="topic" defaultValue={topic ?? ""}><option value="">Tất cả</option>{topics.map((item) => <option value={item} key={item}>{item}</option>)}</select></label>
-    <div className={styles.filterActions}><button type="submit">Lọc nội dung</button><Link href={action}>Xóa lọc</Link></div>
-  </form>;
+export function LearningFilters({ action, query, level, topic, topics, topicLabel = "Chủ đề", searchLabel = "Tìm Chart" }: { action: string; query?: string; level?: string; topic?: string; topics: string[]; topicLabel?: string; searchLabel?: string }) {
+  return <Form key={JSON.stringify([query, level, topic])} action={action} className={catalogStyles.filters}>
+    <label className={catalogStyles.filterField}>{searchLabel}<input name="q" type="search" maxLength={100} defaultValue={query} /></label>
+    <label className={catalogStyles.filterField}>Cấp độ<select name="level" defaultValue={level ?? ""}><option value="">Tất cả</option><option value="BEGINNER">Cơ bản</option><option value="INTERMEDIATE">Trung cấp</option><option value="ADVANCED">Nâng cao</option></select></label>
+    <label className={catalogStyles.filterField}>{topicLabel}<select name="topic" defaultValue={topic ?? ""}><option value="">Tất cả</option>{topics.map((item) => <option value={item} key={item}>{item}</option>)}</select></label>
+    <div className={catalogStyles.filterActions}><button type="submit">Lọc</button>{query || level || topic ? <Link href={action}>Xóa lọc</Link> : null}</div>
+  </Form>;
 }
 
 export function LessonCard({ lesson }: { lesson: Lesson }) {
-  return <article className={styles.card}>
-    <Link href={`/tutorials/${encodeURIComponent(lesson.slug)}`} className={styles.imageFrame}>
-      {isSafeMediaUrl(lesson.thumbnail_url) ? <Image src={lesson.thumbnail_url} alt={lesson.title} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized className={styles.image} /> : <span className={styles.placeholder}>Bài học móc len</span>}
+  const titleId = `lesson-${lesson.id}`;
+
+  return <article className={styles.lessonCard}>
+    <Link href={`/tutorials/${encodeURIComponent(lesson.slug)}`} className={styles.lessonLink} aria-labelledby={titleId}>
+      <div className={styles.lessonMedia}>
+        <StoreImage src={isSafeMediaUrl(lesson.thumbnail_url) ? lesson.thumbnail_url : null} alt={lesson.title} fill sizes="(max-width: 639px) calc(100vw - 2rem), 256px" />
+      </div>
+      <div className={styles.lessonCopy}>
+        <div className={styles.lessonMeta}>
+          <span>{levels[lesson.level]}</span>
+          {lesson.topic ? <span>{lesson.topic}</span> : null}
+        </div>
+        <h2 id={titleId}>{lesson.title}</h2>
+        {lesson.description ? <p>{lesson.description}</p> : null}
+        <span className={styles.lessonAction}>Mở bài học</span>
+      </div>
     </Link>
-    <div className={styles.cardBody}><span className={styles.badge}>{levels[lesson.level]}</span>{lesson.topic ? <span className={styles.topic}>{lesson.topic}</span> : null}<h2><Link href={`/tutorials/${encodeURIComponent(lesson.slug)}`}>{lesson.title}</Link></h2><p>{lesson.description || "Mở bài học để xem nội dung và các bước thực hiện."}</p><Link className={styles.cardLink} href={`/tutorials/${encodeURIComponent(lesson.slug)}`}>Mở bài hướng dẫn →</Link></div>
   </article>;
 }
 
 export function ChartCard({ chart }: { chart: CrochetChart }) {
-  return <article className={styles.card}>
+  return <article className={`${styles.card} ${styles.catalogCard}`}>
     <Link href={`/charts/${encodeURIComponent(chart.slug)}`} className={`${styles.imageFrame} ${styles.chartImage}`}>
-      {isSafeMediaUrl(chart.image_url) ? <Image src={chart.image_url} alt={`Sơ đồ ${chart.title}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" unoptimized className={styles.imageContain} /> : <span className={styles.placeholder}>Sơ đồ Chart</span>}
+      {isSafeMediaUrl(chart.image_url) ? <StoreImage src={chart.image_url} alt={`Sơ đồ ${chart.title}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" className={styles.imageContain} /> : <span className={styles.placeholder}>Sơ đồ Chart</span>}
     </Link>
     <div className={styles.cardBody}><span className={styles.badge}>{chart.theme}</span><span className={styles.topic}>{levels[chart.level]}</span><h2><Link href={`/charts/${encodeURIComponent(chart.slug)}`}>{chart.title}</Link></h2><p>{chart.description || "Xem sơ đồ, nguyên liệu và hướng dẫn chi tiết."}</p><Link className={styles.cardLink} href={`/charts/${encodeURIComponent(chart.slug)}`}>Xem Chart →</Link></div>
   </article>;
 }
 
-export function LearningPager({ path, page, pageSize, count, query }: { path: string; page: number; pageSize: number; count: number; query: Record<string, string | undefined> }) {
+export function LearningPager({ path, page, pageSize, count, query, pageParam = "page", anchor }: { path: string; page: number; pageSize: number; count: number; query: Record<string, string | undefined>; pageParam?: string; anchor?: string }) {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   if (pages < 2) return null;
-  const href = (nextPage: number) => { const params = new URLSearchParams(); for (const [key, value] of Object.entries(query)) if (value) params.set(key, value); params.set("page", String(nextPage)); return `${path}?${params.toString()}`; };
+  const href = (nextPage: number) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
+    params.set(pageParam, String(nextPage));
+    return `${path}?${params.toString()}${anchor ? `#${anchor}` : ""}`;
+  };
   return <nav className={styles.pager} aria-label="Phân trang">
     {page > 1 ? <Link href={href(page - 1)}>← Trang trước</Link> : <span />}
     <span>Trang {page} / {pages}</span>
@@ -69,6 +88,7 @@ function youtubeEmbed(value: string) {
     const url = new URL(value);
     let id = "";
     if (url.hostname === "youtu.be") id = url.pathname.slice(1);
+    else if (url.hostname === "www.youtube-nocookie.com" && url.pathname.startsWith("/embed/")) id = url.pathname.split("/")[2] ?? "";
     else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)) {
       if (url.pathname === "/watch") id = url.searchParams.get("v") ?? "";
       else if (url.pathname.startsWith("/embed/") || url.pathname.startsWith("/shorts/")) id = url.pathname.split("/")[2] ?? "";

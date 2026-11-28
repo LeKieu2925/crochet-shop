@@ -1,13 +1,45 @@
+import Link from "next/link";
+import { AdminVideoManager } from "@/components/admin/admin-video-manager";
 import { requireAdmin } from "@/lib/auth/permissions";
-import { getAdminCharts, getAdminLessons } from "@/services/admin.service";
-import { LearningEditor } from "@/components/admin/admin-controls";
+import { getTutorialVideoUploadLimitMb } from "@/lib/supabase/media-storage";
+import { getAdminTutorialVideos } from "@/services/admin.service";
+import styles from "./admin-videos.module.css";
 
 export const dynamic = "force-dynamic";
-export default async function AdminVideosPage() {
-  await requireAdmin(); let lessons, charts;
-  try { [lessons, charts] = await Promise.all([getAdminLessons(), getAdminCharts()]); } catch { lessons = null; charts = null; }
-  const videos = [...(lessons ?? []).filter((item) => item.video_url).map((item) => ({ kind: "lesson" as const, item })), ...(charts ?? []).filter((item) => item.video_url).map((item) => ({ kind: "chart" as const, item }))];
-  return <main className="admin-page"><h1>Quản lý video</h1><p className="admin-muted">Schema không có bảng video riêng; URL video thuộc bài hướng dẫn hoặc Chart. Chỉnh sửa video tại nội dung tương ứng.</p>
-    {!lessons || !charts ? <section className="admin-panel">Không tải được dữ liệu video. Kiểm tra cấu hình Supabase server.</section> : videos.length ? <section className="admin-panel"><table className="admin-table"><thead><tr><th>Tiêu đề</th><th>Loại</th><th>URL</th><th>Nội dung</th></tr></thead><tbody>{videos.map(({ kind, item }) => <tr key={`${kind}-${item.id}`}><td>{item.title}</td><td>{kind === "lesson" ? "Bài hướng dẫn" : "Chart"}</td><td><a href={item.video_url!} target="_blank" rel="noreferrer">Mở video</a></td><td><details><summary>Chỉnh sửa video</summary><LearningEditor kind={kind} item={item}/></details></td></tr>)}</tbody></table></section> : <section className="admin-panel">Chưa có video. Thêm URL video trong phần chỉnh sửa bài hướng dẫn hoặc Chart.</section>}
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const topics = ["Thú bông", "Túi xách", "Hoa len", "Quần áo", "Phụ kiện"];
+const levels = ["BEGINNER", "INTERMEDIATE", "ADVANCED"];
+const statuses = ["DRAFT", "PUBLISHED", "HIDDEN"];
+
+export default async function AdminVideosPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
+  const params = await searchParams;
+  const value = (key: string) => typeof params[key] === "string" ? params[key] as string : "";
+  const filters = { query: value("q"), topic: value("topic"), level: value("level"), status: value("status") };
+  const page = Math.max(1, Number.parseInt(value("page"), 10) || 1);
+  let result: Awaited<ReturnType<typeof getAdminTutorialVideos>> | null = null;
+  try {
+    result = await getAdminTutorialVideos({
+      page,
+      query: filters.query,
+      topic: topics.includes(filters.topic) ? filters.topic : undefined,
+      level: levels.includes(filters.level) ? filters.level as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" : undefined,
+      status: statuses.includes(filters.status) ? filters.status as "DRAFT" | "PUBLISHED" | "HIDDEN" : undefined,
+    });
+  } catch (error) {
+    console.error("Admin tutorial video list failed:", error);
+  }
+
+  return <main className="admin-page">
+    <header className={styles.header}><h1>Quản lý video hướng dẫn</h1></header>
+    <form className={styles.filters} method="get">
+      <input className={styles.search} name="q" defaultValue={filters.query} placeholder="Tìm theo tiêu đề..." aria-label="Tìm video theo tiêu đề" />
+      <select name="topic" defaultValue={filters.topic}><option value="">Tất cả chủ đề</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}</select>
+      <select name="level" defaultValue={filters.level}><option value="">Tất cả cấp độ</option><option value="BEGINNER">Cơ bản</option><option value="INTERMEDIATE">Trung cấp</option><option value="ADVANCED">Nâng cao</option></select>
+      <select name="status" defaultValue={filters.status}><option value="">Tất cả trạng thái</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã xuất bản</option><option value="HIDDEN">Đã ẩn</option></select>
+      <button type="submit">Lọc video</button><Link href="/admin/videos">Xóa lọc</Link>
+    </form>
+    {!result ? <section className="admin-panel">Không tải được dữ liệu video. Hãy áp dụng migration `202611250005_tutorial_media.sql` và kiểm tra cấu hình Supabase.</section> : <section className="admin-panel"><AdminVideoManager videos={result.data} page={result.page} pageCount={result.pageCount} total={result.total} filters={filters} uploadLimitMb={getTutorialVideoUploadLimitMb()}/></section>}
   </main>;
 }

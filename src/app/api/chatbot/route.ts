@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { askChartbox, ChartboxError, type ChartboxTurn } from "@/services/chartbox.service";
+import { getPublishedChartAiContextBySlug } from "@/services/learning.service";
 
 export const runtime = "nodejs";
 const maxRequestBytes = 4_500_000;
@@ -28,9 +29,13 @@ export async function POST(request: Request) {
   try { body = JSON.parse(raw); } catch { return invalidRequest(); }
   const turns = parseTurns(body);
   if (!turns) return invalidRequest();
+  const chartSlug = (body as { chartSlug?: unknown }).chartSlug;
+  if (chartSlug !== undefined && (typeof chartSlug !== "string" || chartSlug.length > 220 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(chartSlug))) return invalidRequest();
 
   try {
-    const answer = await askChartbox(turns, AbortSignal.timeout(45_000));
+    const chartContext = typeof chartSlug === "string" ? await getPublishedChartAiContextBySlug(chartSlug) : undefined;
+    if (typeof chartSlug === "string" && !chartContext) return NextResponse.json({ error: "Không tìm thấy chart đã xuất bản để dùng làm ngữ cảnh." }, { status: 404 });
+    const answer = await askChartbox(turns, AbortSignal.timeout(45_000), chartContext ?? undefined);
     return NextResponse.json({ answer });
   } catch (error) {
     if (!(error instanceof ChartboxError)) console.error("Chartbox request failed:", error);
@@ -38,8 +43,10 @@ export async function POST(request: Request) {
       switch (error.kind) {
         case "missing_key": return NextResponse.json({ error: "Chartbox AI chưa được cấu hình API key ở máy chủ." }, { status: 503 });
         case "invalid_key": return NextResponse.json({ error: "Dịch vụ AI chưa được cấu hình đúng. Vui lòng thử lại sau." }, { status: 503 });
+        case "invalid_image": return invalidRequest();
         case "timeout": return NextResponse.json({ error: "AI phản hồi quá lâu. Hãy thử gửi lại câu hỏi." }, { status: 504 });
         case "rate_limited": return NextResponse.json({ error: "Dịch vụ AI đang bận. Hãy chờ một chút rồi thử lại." }, { status: 429 });
+        case "service_unavailable": return NextResponse.json({ error: "Gemini đang tạm quá tải. Hãy chờ một chút rồi gửi lại câu hỏi." }, { status: 503, headers: { "Retry-After": "3" } });
         default: return NextResponse.json({ error: "Chưa nhận được câu trả lời từ AI. Hãy thử lại sau." }, { status: 502 });
       }
     }

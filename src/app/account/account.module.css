@@ -1,5 +1,5 @@
 .page {
-  width: min(100% - 2rem, 980px);
+  width: min(100% - 2 * var(--page-gutter), 64rem);
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 4.5rem) 0;
 }
@@ -22,6 +22,7 @@
   margin: 0 0 0.5rem;
   color: var(--color-text);
   font-family: var(--font-family-base);
+  font-size: var(--text-page);
 }
 
 .description,
@@ -64,6 +65,10 @@
   gap: 1.25rem;
 }
 
+.accountGrid + .accountGrid { margin-top: var(--space-6); }
+.favoriteItem, .orderItem { overflow-wrap: anywhere; }
+.accountHeader > div { min-width: 0; }
+
 .section {
   padding: clamp(1.15rem, 3vw, 1.75rem);
 }
@@ -77,6 +82,38 @@
 
 .email {
   overflow-wrap: anywhere;
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.roleBadge {
+  display: inline-flex;
+  min-height: 1.55rem;
+  align-items: center;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  line-height: 1;
+}
+
+.adminRole {
+  border-color: #c9b8f2;
+  background: #f3edff;
+  color: #6333a5;
+}
+
+.userRole {
+  border-color: var(--color-yarn-blue-200);
+  background: var(--color-yarn-blue-50);
+  color: var(--color-yarn-blue-800);
 }
 
 .emptyMessage {
@@ -168,5 +205,6 @@
 
   .accountHeader {
     align-items: flex-start;
+    flex-wrap: wrap;
   }
 }

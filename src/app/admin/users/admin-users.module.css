@@ -1,0 +1,11 @@
+.filters { display:grid; grid-template-columns:minmax(240px,2fr) minmax(150px,1fr) minmax(180px,1fr) auto auto; align-items:end; gap:.75rem; margin:1.25rem 0; padding:1rem; border:1px solid var(--mantine-color-gray-3); border-radius:1rem; background:#fff; box-shadow:0 4px 16px rgb(24 60 101 / 5%); }
+.tableWrap { overflow:hidden; border:1px solid var(--mantine-color-gray-3); border-radius:.85rem; background:#fff; box-shadow:0 5px 20px rgb(21 59 100 / 6%); }
+.userCode { padding:.28rem .4rem; border:1px solid var(--mantine-color-blue-2); border-radius:.4rem; background:var(--mantine-color-blue-0); color:var(--mantine-color-blue-8); font-family:var(--mantine-font-family-monospace); font-weight:700; white-space:nowrap; }
+.empty { margin-top:1rem; padding:1.5rem; border:1px dashed var(--mantine-color-gray-4); border-radius:.85rem; color:var(--mantine-color-gray-7); text-align:center; }
+.summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+.summary > div { padding:.85rem; border:1px solid var(--mantine-color-gray-3); border-radius:.75rem; background:var(--mantine-color-gray-0); }
+.editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:.8rem; }
+.editor > :nth-child(5), .editor > :nth-child(6), .editor > :nth-child(7), .editor > :nth-child(8), .editor > :nth-child(9) { grid-column:1/-1; }
+
+@media(max-width:1000px) { .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:620px) { .filters { grid-template-columns:1fr; } .summary { grid-template-columns:1fr; } .editor { grid-template-columns:1fr; } .editor > * { grid-column:1!important; } }

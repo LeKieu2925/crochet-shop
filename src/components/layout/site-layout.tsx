@@ -14,11 +14,11 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       <a className={styles.skipLink} href="#main-content">
         Bỏ qua điều hướng
       </a>
-      <SiteHeader />
+      <div className={styles.storeChrome}><SiteHeader /></div>
       <div className={styles.content} id="main-content" tabIndex={-1}>
         {children}
       </div>
-      <SiteFooter />
+      <div className={styles.storeChrome}><SiteFooter /></div>
     </div>
   );
 }

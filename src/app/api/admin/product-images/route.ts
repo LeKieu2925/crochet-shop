@@ -1,13 +1,15 @@
-import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/auth/permissions";
-import { getR2Client, getR2Config, getR2PublicUrl, r2UploadLimits } from "@/lib/cloudflare/r2";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const fileExtensions: Record<(typeof r2UploadLimits.acceptedTypes)[number], string> = {
+const maxImageBytes = 5 * 1024 * 1024;
+const productImageBucket = "product-images";
+const acceptedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+const fileExtensions: Record<(typeof acceptedTypes)[number], string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -23,7 +25,7 @@ export async function POST(request: NextRequest) {
   await requireAdmin();
 
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (declaredLength > r2UploadLimits.maxImageBytes + 64 * 1024) {
+  if (declaredLength > maxImageBytes + 64 * 1024) {
     return NextResponse.json({ error: "Ảnh vượt quá giới hạn 5 MB." }, { status: 413 });
   }
 
@@ -38,10 +40,10 @@ export async function POST(request: NextRequest) {
   if (!(file instanceof File) || file.size === 0) {
     return NextResponse.json({ error: "Vui lòng chọn một tệp ảnh." }, { status: 400 });
   }
-  if (file.size > r2UploadLimits.maxImageBytes) {
+  if (file.size > maxImageBytes) {
     return NextResponse.json({ error: "Ảnh vượt quá giới hạn 5 MB." }, { status: 413 });
   }
-  if (!r2UploadLimits.acceptedTypes.includes(file.type as (typeof r2UploadLimits.acceptedTypes)[number])) {
+  if (!acceptedTypes.includes(file.type as (typeof acceptedTypes)[number])) {
     return NextResponse.json({ error: "Chỉ chấp nhận JPEG, PNG, WebP hoặc GIF." }, { status: 415 });
   }
 
@@ -50,19 +52,20 @@ export async function POST(request: NextRequest) {
     if (!matchesImageSignature(bytes, file.type)) {
       return NextResponse.json({ error: "Nội dung tệp không khớp với định dạng ảnh đã chọn." }, { status: 415 });
     }
-    const config = getR2Config();
-    const key = `products/${randomUUID()}.${fileExtensions[file.type as keyof typeof fileExtensions]}`;
-    await getR2Client().send(new PutObjectCommand({
-      Bucket: config.bucketName,
-      Key: key,
-      Body: bytes,
-      ContentType: file.type,
-      CacheControl: "public, max-age=31536000, immutable",
-    }));
-    return NextResponse.json({ url: getR2PublicUrl(key) }, { status: 201 });
+    const supabase = createAdminClient();
+    const objectPath = `products/${randomUUID()}.${fileExtensions[file.type as keyof typeof fileExtensions]}`;
+    const { data, error } = await supabase.storage.from(productImageBucket).upload(objectPath, bytes, {
+      cacheControl: "31536000",
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) throw error;
+
+    const { data: publicData } = supabase.storage.from(productImageBucket).getPublicUrl(data.path);
+    return NextResponse.json({ url: publicData.publicUrl }, { status: 201 });
   } catch (error) {
-    console.error("Cloudflare R2 upload failed:", error);
-    return NextResponse.json({ error: "Không thể tải ảnh lên Cloudflare R2. Hãy kiểm tra cấu hình server." }, { status: 503 });
+    console.error("Supabase Storage image upload failed:", error);
+    return NextResponse.json({ error: "Không thể tải ảnh lên Supabase Storage. Kiểm tra bucket product-images và cấu hình server." }, { status: 503 });
   }
 }
 

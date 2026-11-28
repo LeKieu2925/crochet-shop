@@ -22,7 +22,7 @@ Nhiệm vụ:
 Yêu cầu:
 - Không để lộ API Key hoặc thông tin nhạy cảm.
 - Không commit .env.
-- Kiểm tra cấu hình Supabase và Cloudflare R2 trên môi trường triển khai.
+- Kiểm tra cấu hình Supabase Storage trên môi trường triển khai.
 - Kiểm tra các chức năng thực tế sau khi Deploy.
 - Ghi nhận các lỗi còn tồn tại.
 - Cập nhật tài liệu hướng dẫn sử dụng và báo cáo hoàn thành đồ án.

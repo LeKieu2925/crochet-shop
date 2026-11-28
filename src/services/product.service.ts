@@ -3,7 +3,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Database } from "@/types/database.types";
-import type { Category, Product } from "@/types/catalog";
+import type { Category, Product, ProductAttributeOption } from "@/types/catalog";
 
 export type ProductFilters = {
   query?: string;
@@ -140,17 +140,29 @@ export async function getProductCategories(): Promise<ProductServiceResult<Categ
 export async function getAllProductsForAdmin(): Promise<ProductServiceResult<Product[]>> {
   try {
     const supabase = createAdminClient();
-    const { data, error } = await supabase
-      .from("products")
-      .select(productColumns)
-      .order("updated_at", { ascending: false })
-      .limit(200);
-    if (error) {
-      console.error("Admin product list query failed:", error.message);
-      return { data: null, error: "Không thể tải danh sách quản trị sản phẩm." };
+    const allProducts: Product[] = [];
+    const batchSize = 500;
+
+    // Đọc theo từng trang để bộ lọc Admin không bị giới hạn ở 200 sản phẩm.
+    for (let from = 0; ; from += batchSize) {
+      const { data, error } = await supabase
+        .from("products")
+        .select(productColumns)
+        .order("updated_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, from + batchSize - 1);
+      if (error) {
+        console.error("Admin product list query failed:", error.message);
+        return { data: null, error: "Không thể tải danh sách quản trị sản phẩm." };
+      }
+
+      allProducts.push(...(data ?? []));
+      if (!data || data.length < batchSize) break;
     }
-    return { data: data ?? [], error: null };
+    return { data: allProducts, error: null };
   } catch (error) {
+    const setupError = getAdminSetupError(error);
+    if (setupError) return { data: null, error: setupError };
     console.error("Admin product list request failed:", error);
     return { data: null, error: "Chưa cấu hình quyền truy cập quản trị phía server." };
   }
@@ -169,8 +181,34 @@ export async function getCategoriesForAdmin(): Promise<ProductServiceResult<Cate
     }
     return { data: data ?? [], error: null };
   } catch (error) {
+    const setupError = getAdminSetupError(error);
+    if (setupError) return { data: null, error: setupError };
     console.error("Admin category list request failed:", error);
     return { data: null, error: "Chưa cấu hình quyền truy cập quản trị phía server." };
+  }
+}
+
+/** Chỉ lấy lựa chọn nhanh đang hoạt động; caller phải xác minh quyền Admin. */
+export async function getProductAttributeOptionsForAdmin(): Promise<ProductServiceResult<ProductAttributeOption[]>> {
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from("product_attribute_options")
+      .select("id, option_type, name, hex_code, sort_order, is_active, created_at")
+      .eq("is_active", true)
+      .order("option_type")
+      .order("sort_order")
+      .order("name");
+    if (error) {
+      console.warn("Admin product attribute options query failed:", error.message);
+      return { data: null, error: "Không tải được danh sách màu sắc/chất liệu. Hãy kiểm tra migration product_attribute_options." };
+    }
+    return { data: data ?? [], error: null };
+  } catch (error) {
+    const setupError = getAdminSetupError(error);
+    if (setupError) return { data: null, error: setupError };
+    console.warn("Admin product attribute options request failed:", error);
+    return { data: null, error: "Không thể tải danh sách lựa chọn nhanh sản phẩm." };
   }
 }
 
@@ -228,4 +266,11 @@ function clampLimit(value: number | undefined) {
 
 function isUuid(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function getAdminSetupError(error: unknown) {
+  if (error instanceof Error && error.message.startsWith("Missing SUPABASE_SECRET_KEY.")) {
+    return "Thiếu SUPABASE_SECRET_KEY. Hãy thêm Secret key của Supabase vào .env.local rồi khởi động lại máy chủ Next.js.";
+  }
+  return null;
 }

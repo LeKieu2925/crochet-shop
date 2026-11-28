@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { StoreImage } from "@/components/layout/store-image";
 import Link from "next/link";
 import type { Product } from "@/types/catalog";
 import { getProductImageUrls } from "@/lib/products/images";
@@ -11,7 +11,7 @@ export function ProductCard({ product, categoryName }: { product: Product; categ
   return (
     <article className={styles.productCard}>
       <Link href={`/products/${encodeURIComponent(product.slug)}`} className={styles.productImageLink}>
-        {image ? <Image src={image} alt={product.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" unoptimized className={styles.productImage} /> : <span className={styles.imagePlaceholder}>Chưa có hình ảnh</span>}
+        <StoreImage src={image} alt={product.name} fill sizes="(max-width: 359px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33vw, 25vw" className={styles.productImage} />
         {product.stock === 0 ? <span className={styles.stockBadge}>Hết hàng</span> : null}
       </Link>
       <div className={styles.productInfo}>

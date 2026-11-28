@@ -39,7 +39,12 @@ export default async function AccountPage({
       <div className={styles.accountHeader}>
         <div>
           <h1 className={styles.heading}>Tài khoản của bạn</h1>
-          <p className={styles.email}>{user.email}</p>
+          <div className={styles.identity}>
+            <p className={styles.email}>{user.email}</p>
+            <span className={`${styles.roleBadge} ${profile.role === "ADMIN" ? styles.adminRole : styles.userRole}`}>
+              {profile.role}
+            </span>
+          </div>
         </div>
         <SignOutButton />
       </div>

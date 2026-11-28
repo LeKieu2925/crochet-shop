@@ -1,0 +1,115 @@
+.quickField {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: 0.85rem;
+  background: var(--mantine-color-gray-0);
+}
+
+.quickHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--mantine-color-dark-7);
+  font-size: 0.9rem;
+}
+
+.quickHeading > div { display: grid; gap: .2rem; }
+
+.quickHeading span {
+  color: var(--mantine-color-gray-6);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.swatchChoice {
+  min-width: 3.65rem;
+  min-height: 4.2rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--mantine-color-dark-7);
+  cursor: pointer;
+}
+
+.swatchChoice:hover,
+.swatchSelected {
+  border-color: var(--mantine-color-blue-5);
+  background: white;
+}
+
+.swatch {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid rgb(0 0 0 / 18%);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
+
+.swatchSelected .swatch {
+  outline: 2px solid var(--mantine-color-blue-6);
+  outline-offset: 2px;
+}
+
+.hex {
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.colorName { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; }
+
+.materialChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.materialChoice {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--mantine-color-gray-4);
+  border-radius: 999px;
+  background: white;
+  color: var(--mantine-color-dark-7);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.materialChoice:hover,
+.materialSelected {
+  border-color: var(--mantine-color-blue-5);
+  background: var(--mantine-color-blue-0);
+  color: var(--mantine-color-blue-8);
+}
+
+.optionCreator { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; padding: .75rem; border: 1px dashed var(--mantine-color-blue-4); border-radius: .75rem; background: white; }
+.creatorActions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.swatchChoice:focus-visible,
+.materialChoice:focus-visible {
+  outline: 3px solid var(--mantine-color-blue-3);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .quickField { padding: 0.75rem; }
+  .swatches { gap: 0.3rem; }
+  .swatchChoice { min-width: 3.25rem; }
+  .quickHeading { align-items: flex-start; }
+  .quickHeading :global(.mantine-Button-root) { flex: 0 0 auto; }
+  .optionCreator { grid-template-columns: 1fr; }
+  .creatorActions { grid-column: auto; }
+}

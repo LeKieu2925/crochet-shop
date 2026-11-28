@@ -24,7 +24,7 @@ function Feedback({ state }: { state: AccountActionState }) {
   );
 }
 
-export function SignInForm({ nextPath }: { nextPath: string }) {
+export function SignInForm({ nextPath, adminLogin = false }: { nextPath: string; adminLogin?: boolean }) {
   const [state, action, pending] = useActionState(signInAction, null);
 
   return (
@@ -37,9 +37,15 @@ export function SignInForm({ nextPath }: { nextPath: string }) {
         <Button type="submit" loading={pending} fullWidth>
           Đăng nhập
         </Button>
-        <p className={styles.formFooter}>
-          Chưa có tài khoản? <Link href="/account/register">Đăng ký</Link>
-        </p>
+        {adminLogin ? (
+          <p className={styles.formFooter}>
+            Dành cho khách hàng? <Link href="/account/login">Đăng nhập tài khoản khách</Link>
+          </p>
+        ) : (
+          <p className={styles.formFooter}>
+            Chưa có tài khoản? <Link href="/account/register">Đăng ký</Link>
+          </p>
+        )}
       </Stack>
     </form>
   );

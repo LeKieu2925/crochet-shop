@@ -1,12 +1,36 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { getAdminLessons } from "@/services/admin.service";
-import { ContentStatus, LearningEditor } from "@/components/admin/admin-controls";
+import { AdminTutorialManager } from "@/components/admin/admin-tutorial-manager";
+import styles from "./admin-lessons.module.css";
 
 export const dynamic = "force-dynamic";
-export default async function AdminLessonsPage() {
-  await requireAdmin(); let items;
-  try { items = await getAdminLessons(); } catch { items = null; }
-  return <main className="admin-page"><h1>Quản lý bài hướng dẫn</h1><p className="admin-muted">Nội dung được lưu trong bảng lessons. Ẩn bài sẽ giữ nguyên dữ liệu và lượt yêu thích.</p>
-    {!items ? <section className="admin-panel">Không tải được bài hướng dẫn. Kiểm tra cấu hình Supabase server.</section> : <><section className="admin-panel"><h2>Tạo bài hướng dẫn</h2><LearningEditor kind="lesson"/></section><section className="admin-panel"><h2>Bài hướng dẫn ({items.length})</h2>{items.length ? <div className="admin-items">{items.map((item) => <article className="admin-item" key={item.id}><strong>{item.title}</strong> <span className="admin-badge">{item.is_published ? "Đã xuất bản" : "Bản nháp"}</span><details><summary>Chỉnh sửa nội dung</summary><LearningEditor kind="lesson" item={item}/></details><ContentStatus kind="lesson" id={item.id} published={item.is_published}/></article>)}</div> : <p>Chưa có bài hướng dẫn.</p>}</section></>}
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+const topics = ["Thú bông", "Túi xách", "Hoa len", "Quần áo", "Phụ kiện"];
+
+export default async function AdminLessonsPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireAdmin();
+  const params = await searchParams;
+  const value = (key: string) => typeof params[key] === "string" ? params[key] as string : "";
+  const filters = { query: value("q"), topic: value("topic"), status: value("status") };
+  const page = Math.max(1, Number.parseInt(value("page"), 10) || 1);
+  let result: Awaited<ReturnType<typeof getAdminLessons>> | null = null;
+  try {
+    result = await getAdminLessons({ ...filters, page, status: ["DRAFT", "PUBLISHED", "HIDDEN"].includes(filters.status) ? filters.status as "DRAFT" | "PUBLISHED" | "HIDDEN" : undefined, topic: topics.includes(filters.topic) ? filters.topic : undefined });
+  } catch (error) {
+    console.error("Admin tutorial list failed:", error);
+  }
+
+  return <main className="admin-page">
+    <header className={styles.header}><h1>Quản lý bài hướng dẫn</h1></header>
+    <form className={styles.filters} method="get">
+      <input className={styles.search} name="q" defaultValue={filters.query} placeholder="Tìm theo tiêu đề..." aria-label="Tìm bài hướng dẫn" />
+      <select name="topic" aria-label="Phân loại" defaultValue={filters.topic}><option value="">Tất cả phân loại</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}</select>
+      <select name="status" defaultValue={filters.status}><option value="">Tất cả trạng thái</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã xuất bản</option><option value="HIDDEN">Đã ẩn</option></select>
+      <button type="submit">Lọc bài</button>
+      <Link href="/admin/lessons">Xóa lọc</Link>
+    </form>
+    {!result ? <section className="admin-panel">Không tải được bài hướng dẫn. Kiểm tra migration và cấu hình Supabase phía máy chủ.</section> : <section className="admin-panel"><AdminTutorialManager lessons={result.data} page={result.page} pageCount={result.pageCount} total={result.total} filters={filters}/></section>}
   </main>;
 }

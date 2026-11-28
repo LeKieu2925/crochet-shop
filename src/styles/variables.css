@@ -1,28 +1,57 @@
 :root {
   color-scheme: light;
 
-  --color-yarn-blue-50: #eff6ff;
-  --color-yarn-blue-100: #dbeafe;
-  --color-yarn-blue-200: #bfdbfe;
-  --color-yarn-blue-300: #93c5fd;
-  --color-yarn-blue-400: #60a5fa;
-  --color-yarn-blue-500: #3b82f6;
-  --color-yarn-blue-600: #2563eb;
-  --color-yarn-blue-700: #1d4ed8;
-  --color-yarn-blue-800: #1e40af;
-  --color-yarn-blue-900: #1e3a8a;
+  --color-yarn-blue-50: #eef8e9;
+  --color-yarn-blue-100: #e0f0d7;
+  --color-yarn-blue-200: #cbe6bd;
+  --color-yarn-blue-300: #acd59c;
+  --color-yarn-blue-400: #87bf76;
+  --color-yarn-blue-500: #64a855;
+  --color-yarn-blue-600: #468a40;
+  --color-yarn-blue-700: #306b35;
+  --color-yarn-blue-800: #24562e;
+  --color-yarn-blue-900: #194323;
 
-  --color-background: #f7f9fc;
-  --color-surface: #fffdf9;
-  --color-text: #253247;
-  --color-text-muted: #68778c;
-  --color-border: #e4eaf1;
-  --color-yarn-peach: #eaa889;
+  --color-background: #f7faf4;
+  --color-surface: #fdfefa;
+  --color-text: #263529;
+  --color-text-muted: #4d5f4b;
+  --color-border: #d7e5d0;
+  --color-yarn-peach: #ac513c;
 
-  --gradient-yarn-blue: linear-gradient(120deg, #3b82f6 0%, #78b7df 100%);
-  /* Dùng cùng Arial cho nội dung, tiêu đề và các component Mantine. */
-  --font-family-base: Arial, sans-serif;
+  --font-family-base: var(--font-be-vietnam-pro, Arial), sans-serif;
 
-  --radius-card: 1rem;
-  --shadow-soft: 0 10px 30px rgb(37 50 71 / 8%);
+  --radius-card: .625rem;
+  --shadow-soft: 0 2px 8px rgb(35 68 31 / 8%);
+  --color-sand: #e7f2de;
+  --color-media: #edf4e8;
+  --wash-leaf:
+    radial-gradient(ellipse at 2% 8%, #cbe7a5 0%, transparent 58%),
+    radial-gradient(ellipse at 92% 84%, #bce1c7 0%, transparent 60%),
+    linear-gradient(128deg, #e6f2d2, #f5f9e8 53%, #e1f1dd);
+  --wash-soft:
+    radial-gradient(ellipse at 12% 5%, #e3f1cf 0%, transparent 48%),
+    radial-gradient(ellipse at 94% 80%, #d7eddb 0%, transparent 52%),
+    linear-gradient(115deg, #f4f9eb, #f8fbf3);
+  --wash-deep:
+    radial-gradient(ellipse at 95% 15%, #386c41 0%, transparent 60%),
+    linear-gradient(120deg, #1d492c, #285c35 62%, #2c6844);
+  --content-width: 84rem;
+  --page-gutter: clamp(.75rem, 3vw, 2rem);
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --text-meta: .875rem;
+  --text-body: 1rem;
+  --text-lead: clamp(1rem, .96rem + .22vw, 1.125rem);
+  --text-card: clamp(1.0625rem, 1.03rem + .2vw, 1.1875rem);
+  --text-page: clamp(1.75rem, 1.45rem + 1.4vw, 2.25rem);
+  --text-section: clamp(1.375rem, 1.24rem + .6vw, 1.75rem);
+  --line-heading: 1.25;
+  --line-reading: 1.7;
 }

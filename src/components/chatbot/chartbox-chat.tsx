@@ -12,13 +12,14 @@ const suggestions = [
   "Hàng móc của mình bị xoắn và lệch, nên kiểm tra gì?",
 ];
 
-export function ChartboxChat() {
+export function ChartboxChat({ chartSlug }: { chartSlug?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [image, setImage] = useState<PendingImage | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
 
@@ -28,6 +29,10 @@ export function ChartboxChat() {
     for (const url of previewUrls.current) if (!retained.has(url)) { URL.revokeObjectURL(url); previewUrls.current.delete(url); }
   }, [messages, image]);
   useEffect(() => () => { for (const url of previewUrls.current) URL.revokeObjectURL(url); }, []);
+  useEffect(() => {
+    const transcript = transcriptRef.current;
+    if (transcript) transcript.scrollTop = transcript.scrollHeight;
+  }, [messages, pending]);
 
   async function sendMessage(event?: FormEvent, suggested?: string) {
     event?.preventDefault();
@@ -55,7 +60,7 @@ export function ChartboxChat() {
       const response = await fetch("/api/chatbot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: context }),
+        body: JSON.stringify({ messages: context, ...(chartSlug ? { chartSlug } : {}) }),
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
@@ -69,7 +74,7 @@ export function ChartboxChat() {
       setError(sendError instanceof Error ? sendError.message : "Không kết nối được Chartbox AI. Hãy thử lại.");
     } finally {
       setPending(false);
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }
   }
 
@@ -89,13 +94,17 @@ export function ChartboxChat() {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(); }
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void sendMessage(); }
   }
 
-  return <section className={styles.chat} aria-label="Chatbox hỏi đáp móc len">
-    <div className={styles.toolbar}><div className={styles.statusDot} /><div><strong>Chartbox AI</strong><span>Trợ lý kỹ thuật móc len</span></div><button type="button" className={styles.clearButton} disabled={pending} onClick={() => { setMessages([]); setError(""); setImage(null); setQuestion(""); }}>Cuộc trò chuyện mới</button></div>
-    <div className={styles.transcript} aria-live="polite" aria-relevant="additions text">
-      {!messages.length ? <div className={styles.welcome}><div className={styles.welcomeIcon} aria-hidden="true">✿</div><h2>Bạn đang muốn móc gì?</h2><p>Hỏi một câu hoặc chọn gợi ý để bắt đầu. Bạn cũng có thể gửi ảnh chart PNG/JPEG.</p><div className={styles.suggestions}>{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => void sendMessage(undefined, suggestion)} disabled={pending}>{suggestion}</button>)}</div></div> : messages.map((message, index) => <article key={`${index}-${message.role}`} className={`${styles.message} ${message.role === "user" ? styles.userMessage : styles.assistantMessage}`}>
+  return <section className={styles.chat} aria-labelledby="chartbox-title">
+    <header className={styles.toolbar}>
+      <h1 id="chartbox-title">Chartbox AI</h1>
+      <button type="button" className={styles.clearButton} disabled={pending} onClick={() => { setMessages([]); setError(""); setImage(null); setQuestion(""); }}>Chat mới</button>
+    </header>
+    {chartSlug ? <p className={styles.context}>Chart đang tham khảo: <strong>{chartSlug}</strong></p> : null}
+    <div ref={transcriptRef} className={styles.transcript} role="log" aria-label="Tin nhắn" aria-relevant="additions text">
+      {!messages.length ? <div className={styles.welcome}><h2>Gợi ý câu hỏi</h2><div className={styles.suggestions}>{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => void sendMessage(undefined, suggestion)} disabled={pending}>{suggestion}</button>)}</div></div> : messages.map((message, index) => <article key={`${index}-${message.role}`} className={`${styles.message} ${message.role === "user" ? styles.userMessage : styles.assistantMessage}`}>
         <div className={styles.messageLabel}>{message.role === "user" ? "Bạn" : "Chartbox AI"}</div>
         {message.imagePreview ? <Image className={styles.messageImage} src={message.imagePreview} width={720} height={480} unoptimized alt="Ảnh chart bạn đã gửi" /> : null}
         <p>{message.content}</p>
@@ -105,13 +114,12 @@ export function ChartboxChat() {
     {error ? <p className={styles.error} role="alert">{error}</p> : null}
     {image ? <div className={styles.imageAttachment}><Image src={image.previewUrl} width={96} height={96} unoptimized alt="Ảnh chart sắp gửi" /><span>{image.name}</span><button type="button" onClick={() => setImage(null)} aria-label="Bỏ ảnh đính kèm">×</button></div> : null}
     <form className={styles.composer} onSubmit={(event) => void sendMessage(event)}>
-      <textarea ref={inputRef} value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={onKeyDown} maxLength={1200} rows={3} placeholder="Hỏi Chartbox về chart hoặc kỹ thuật móc len…" aria-label="Câu hỏi cho Chartbox AI" disabled={pending} />
+      <textarea ref={inputRef} value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={onKeyDown} maxLength={1200} rows={2} placeholder="Nhập câu hỏi…" aria-label="Câu hỏi cho Chartbox AI" disabled={pending} />
       <div className={styles.composerFooter}>
-        <div className={styles.composerTools}><button type="button" onClick={() => imageInputRef.current?.click()} disabled={pending}>＋ Ảnh chart</button><input ref={imageInputRef} type="file" accept="image/png,image/jpeg" hidden onChange={(event) => { void chooseImage(event.target.files?.[0]); event.currentTarget.value = ""; }} /><span>{question.length}/1.200</span></div>
-        <button className={styles.sendButton} type="submit" disabled={pending || !question.trim()}>{pending ? "Đang gửi…" : "Gửi câu hỏi ↑"}</button>
+        <div className={styles.composerTools}><button type="button" onClick={() => imageInputRef.current?.click()} disabled={pending}>Đính kèm ảnh</button><input ref={imageInputRef} type="file" accept="image/png,image/jpeg" hidden onChange={(event) => { void chooseImage(event.target.files?.[0]); event.currentTarget.value = ""; }} />{question.length >= 1000 ? <span>{question.length}/1.200</span> : null}</div>
+        <button className={styles.sendButton} type="submit" disabled={pending || !question.trim()}>{pending ? "Đang gửi…" : "Gửi"}</button>
       </div>
     </form>
-    <p className={styles.hint}>Enter để gửi · Shift + Enter xuống dòng · Câu trả lời AI có thể cần bạn kiểm tra lại với chart gốc.</p>
   </section>;
 }
 

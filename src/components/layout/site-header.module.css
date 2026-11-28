@@ -1,17 +1,17 @@
 .header {
   position: relative;
   z-index: 1;
-  background: var(--color-surface);
+  background: var(--wash-soft);
   border-bottom: 1px solid var(--color-border);
 }
 
 .inner {
-  width: min(100% - 2rem, 1200px);
+  width: min(100% - 2 * var(--page-gutter), var(--content-width));
   margin-inline: auto;
 }
 
 .topRow {
-  min-height: 88px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -57,14 +57,14 @@
 }
 
 .actionLink {
-  min-height: 42px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding: 0.55rem 0.8rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-card);
   color: var(--color-text);
   font-size: 0.9rem;
   font-weight: 600;
@@ -87,12 +87,25 @@
   color: var(--color-yarn-blue-800);
 }
 
+.adminLink {
+  border-color: var(--color-yarn-blue-600);
+  background: var(--color-yarn-blue-700);
+  color: white;
+}
+
+.adminLink:hover,
+.adminLink:focus-visible {
+  border-color: var(--color-yarn-blue-800);
+  background: var(--color-yarn-blue-800);
+  color: white;
+}
+
 .navigation {
-  border-top: 1px solid rgb(228 234 241 / 70%);
+  border-top: 1px solid var(--color-border);
 }
 
 .navigation ul {
-  min-height: 48px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,7 +118,7 @@
 .navigation a {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 44px;
   color: var(--color-text-muted);
   font-size: 0.92rem;
   font-weight: 600;
@@ -127,67 +140,33 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 720px) {
-  /* Ở màn hình hẹp, menu cuộn ngang để vẫn giữ đủ các mục điều hướng. */
-  .inner {
-    width: min(100% - 1.25rem, 1200px);
-  }
 
-  .topRow {
-    min-height: 76px;
-  }
-
-  .navigation ul {
-    justify-content: flex-start;
-    gap: 1.4rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-yarn-blue-200) transparent;
-  }
+.search { display: flex; flex: 1; min-width: 0; max-width: 33rem; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); }
+.search input { flex: 1; width: 0; min-width: 0; min-height: 44px; padding-inline: var(--space-3); border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; }
+.search button { display: grid; min-width: 44px; place-items: center; padding: 0; border: 0; background: transparent; color: var(--color-yarn-blue-800); cursor: pointer; }
+.search svg, .mobileMenu svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.actions .mobileMenu { display: none; }
+.drawerNav { display: grid; gap: var(--space-1); }
+.drawerNav a { display: flex; min-height: 44px; align-items: center; padding-inline: var(--space-3); border-radius: var(--radius-card); }
+.drawerNav a:hover, .actionLink:hover { background: var(--color-yarn-blue-50); }
+.navigation a[aria-current] { box-shadow: inset 0 -2px var(--color-yarn-blue-700); color: var(--color-yarn-blue-900); }
+.drawerNav a[aria-current] { background: var(--color-yarn-blue-50); color: var(--color-yarn-blue-900); font-weight: 600; }
+.adminLink:hover { background: var(--color-yarn-blue-900); color: white; }
+@media (max-width: 64rem) {
+  .actionLink { width: 44px; padding: 0; }
+  .actionLink span { display: none; }
 }
-
-@media (max-width: 440px) {
-  .topRow {
-    gap: 0.5rem;
-  }
-
-  .brand {
-    gap: 0.5rem;
-  }
-
-  .brandMark {
-    width: 36px;
-    height: 36px;
-  }
-
-  .brandText strong {
-    font-size: 1rem;
-  }
-
-  .brandText small {
-    font-size: 0.66rem;
-  }
-
-  .actions {
-    gap: 0.25rem;
-  }
-
-  .actionLink {
-    width: 40px;
-    min-height: 40px;
-    padding: 0;
-    font-size: 0;
-  }
-
-  .actionLink svg {
-    width: 20px;
-    height: 20px;
-  }
+@media (max-width: 47.99rem) {
+  .topRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding-block: var(--space-2) var(--space-3); min-height: 0; }
+  .brand { gap: var(--space-2); }
+  .brandMark { width: 33px; height: 33px; }
+  .brandText strong { font-size: .94rem; }
+  .brandText small { display: none; }
+  .actions { gap: 0; }
+  .search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+  .navigation { display: none; }
+  .actions .mobileMenu { display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .actionLink,
-  .navigation a {
-    transition: none;
-  }
+  .actionLink, .navigation a { transition: none; }
 }

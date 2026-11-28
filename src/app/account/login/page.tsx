@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { safeInternalPath } from "@/lib/auth/redirects";
 import { SignInForm } from "@/components/account/account-forms";
@@ -18,12 +19,12 @@ export default async function AccountLoginPage({
   searchParams: Promise<{ next?: string; notice?: string }>;
 }) {
   const params = await searchParams;
+  const nextPath = safeInternalPath(params.next);
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (data.user && params.notice !== "inactive" && params.notice !== "profile-error") {
-    redirect("/account");
+    redirect(nextPath);
   }
-  const nextPath = safeInternalPath(params.next);
 
   return (
     <main className={styles.page}>
@@ -34,6 +35,9 @@ export default async function AccountLoginPage({
           <p className={styles.notice} role="status">{notices[params.notice]}</p>
         ) : null}
         <SignInForm nextPath={nextPath} />
+        <p className={styles.formFooter}>
+          Quản trị viên? <Link href="/admin-login">Đăng nhập Admin</Link>
+        </p>
       </section>
     </main>
   );

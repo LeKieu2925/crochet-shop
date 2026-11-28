@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { StoreImage } from "@/components/layout/store-image";
 import Link from "next/link";
 import { Container } from "@mantine/core";
 import { notFound } from "next/navigation";
@@ -24,7 +24,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
       <Container size="xl">
         <Link href="/products" className={styles.backLink}>← Quay lại danh sách</Link>
         <article className={styles.detail}>
-          <div className={styles.detailGallery}>{images.length ? images.map((image, index) => <div key={image} className={styles.detailImage}><Image src={image} alt={`${product.name} – hình ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 25vw" unoptimized /></div>) : <div className={styles.detailImage}><span className={styles.imagePlaceholder}>Chưa có hình ảnh</span></div>}</div>
+          <div className={styles.detailGallery}>{images.length ? images.map((image, index) => <div key={image} className={styles.detailImage}><StoreImage src={image} alt={`${product.name} – hình ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 25vw" /></div>) : <div className={styles.detailImage}><StoreImage alt={product.name} fill /></div>}</div>
           <div className={styles.detailInfo}>
             <h1>{product.name}</h1>
             <p><strong>{priceFormatter.format(product.price)}</strong>{product.original_price && product.original_price > product.price ? <> <del>{priceFormatter.format(product.original_price)}</del></> : null}</p>

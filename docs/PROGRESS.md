@@ -1,5 +1,19 @@
 # PROGRESS.md – THEO DÕI TIẾN ĐỘ DỰ ÁN
 
+### Quản lý đơn hàng Admin – 2026-11-25
+
+**Đã triển khai trong mã nguồn:** Danh sách đơn hàng có tìm kiếm theo mã/tên/số điện thoại, lọc theo trạng thái và thời gian, sắp xếp mới nhất trước và phân trang; xem thông tin người nhận, tài khoản, địa chỉ, dòng sản phẩm, giá, giảm giá, vận chuyển, tổng tiền, lịch sử và in. Server Actions xác minh Admin; RPC PostgreSQL kiểm soát chuyển trạng thái và cập nhật tồn kho khi hủy trong cùng transaction, chống hoàn kho lặp. Thanh toán dùng `orders.payment_status` hiện có; không có bảng `payments` trong schema đã rà soát.
+
+**Migration cần áp dụng trước khi chạy chức năng này trên Supabase:** `202611250001_add_preparing_order_status.sql` thêm trạng thái `PREPARING`; `202611250002_order_status_history_and_rpcs.sql` thêm bảng lịch sử, trigger và RPC transaction. Các migration này chưa được đẩy lên Supabase production và chưa thay đổi dữ liệu đơn hàng đang có. Không có giao diện/xử lý xóa đơn hàng.
+
+**Kiểm tra:** TypeScript, ESLint và production build thành công. Build sandbox ban đầu gặp `spawn EPERM` khi Next.js chạy bước TypeScript; chạy lại ngoài sandbox thành công. Cần áp dụng migration rồi kiểm tra thực tế với Admin và đơn COD để xác minh thay đổi trạng thái, hoàn kho một lần, lọc và in.
+
+### Quản lý người dùng Admin – 2026-11-25
+
+**Đã triển khai trong mã nguồn:** Danh sách phân trang/tìm kiếm/lọc lấy hồ sơ từ `user_profiles`, email từ Supabase Auth Admin API phía server; hiển thị avatar, vai trò, trạng thái và ngày tạo Auth. Chi tiết có thông tin hồ sơ, lịch sử đơn, tổng số đơn và tổng chi tiêu của đơn đã giao. Admin có thể chỉnh sửa tên, điện thoại, avatar, địa chỉ, role và trạng thái; khóa/mở khóa đồng bộ `user_profiles.is_active` với Supabase Auth ban. Không hiển thị mật khẩu hoặc cho sửa email. Mọi thay đổi yêu cầu Admin ở Server Action; RPC tuần tự hóa cập nhật role/trạng thái và chặn tự khóa/tự hạ quyền hoặc làm mất Admin hoạt động cuối cùng.
+
+**Migration cần áp dụng:** `202611250003_admin_user_management.sql` thêm RPC kiểm soát role/trạng thái. Chưa áp dụng lên production; dữ liệu Auth/hồ sơ không bị thay đổi trong lượt này. Chưa kiểm tra bằng tài khoản người dùng thật.
+
 ## 1. Mục đích
 
 Tài liệu này theo dõi tiến độ thực tế của website bán len và hỗ trợ học móc len trực tuyến tích hợp Chatbot AI. Cập nhật sau mỗi Phase hoặc khi hoàn thành một chức năng quan trọng. Không đánh dấu hoàn thành nếu chưa kiểm tra kết quả.
@@ -24,10 +38,10 @@ Số trong prompt công việc có thể lệch với roadmap chức năng. Prom
 | 1 | Cấu trúc dự án và giao diện chung | Đã triển khai; chờ người dùng kiểm tra trực quan desktop/mobile |
 | 2 | Các trang dành cho người dùng | Đã dựng giao diện trang chủ; kiểm tra trực quan desktop/mobile còn chờ |
 | 3 | Chức năng tài khoản | Đang thực hiện: các luồng và kiểm tra server đã triển khai; kiểm thử tích hợp tài khoản/role thật còn chờ |
-| 4 | Sản phẩm và giỏ hàng | Đang thực hiện qua prompt Phase 6: danh sách/chi tiết/lọc và màn hình quản trị đã dựng; kiểm tra ghi Admin và upload R2 còn chờ cấu hình, tài khoản phù hợp |
+| 4 | Sản phẩm và giỏ hàng | Đang thực hiện qua prompt Phase 6: danh sách/chi tiết/lọc và màn hình quản trị đã dựng; upload ảnh hiện dùng Supabase Storage và cần bucket `product-images` được cấu hình trước khi xác minh |
 | 5 | Đặt hàng | Đang triển khai: giỏ hàng và COD đã có; cần cấu hình khóa server và kiểm thử ghi đơn trên môi trường được phép |
 | 6 | Hướng dẫn móc len và thư viện Chart | Đã triển khai; cần tài khoản USER để kiểm tra thao tác yêu thích/bình luận trên dữ liệu được phép |
-| 7 | Chatbot AI Chartbox AI | Đã triển khai; cần cấu hình xAI API key để thử câu trả lời thật |
+| 7 | Chatbot AI Chartbox AI | Đã chuyển sang Gemini; cần cấu hình `GEMINI_API_KEY` để thử câu trả lời thật |
 | 8 | Trang quản trị | Đang triển khai: các màn hình và kiểm tra Admin server đã có; xác minh dữ liệu/mutation thật còn chờ cấu hình khóa server và môi trường thử |
 | 9 | Kiểm thử và hoàn thiện | Đang thực hiện: TypeScript, ESLint, build, npm audit và smoke test cơ bản đạt; kiểm thử nghiệp vụ/ responsive thật còn chờ dữ liệu, tài khoản và browser review |
 | 10 | Triển khai website | Chưa thực hiện: chưa có Git remote, Vercel project hoặc biến môi trường production |
@@ -144,7 +158,7 @@ Phase 0 được ghi nhận hoàn thành theo trạng thái hiện tại và l�
 ### Phase 9: Kiểm thử và hoàn thiện
 
 - [ ] Kiểm tra trực quan giao diện desktop/mobile trên browser thật; browser headless trong môi trường hiện tại bị `Access is denied`.
-- [ ] Chạy đăng ký/email/đăng nhập với tài khoản thử; xác minh USER/ADMIN, sản phẩm, giỏ, COD, tồn kho, CRUD Admin, R2 upload và Chartbox với dữ liệu được phép.
+- [ ] Chạy đăng ký/email/đăng nhập với tài khoản thử; xác minh USER/ADMIN, sản phẩm, giỏ, COD, tồn kho, CRUD Admin, Supabase Storage upload và Chartbox với dữ liệu được phép.
 - [x] Rà soát quyền route khách: `/account`, `/cart`, `/checkout`, `/admin` và nhóm Admin chuyển khách chưa đăng nhập về luồng đăng nhập.
 - [x] Quét pattern credential trong file dự án; xác nhận `.env.local` bị ignore và không được Git track; cho phép `.env.example` an toàn được track.
 - [x] `npx tsc --noEmit`, `npm run lint`, `npm audit` (0 vulnerabilities), production build và production local smoke test thành công.
@@ -159,6 +173,8 @@ Phase 0 được ghi nhận hoàn thành theo trạng thái hiện tại và l�
 - [ ] Hoàn thiện tài liệu hướng dẫn.
 
 **Rà soát Prompt Phase 11 — 2026-11-24:** Cập nhật README, thêm CI, sửa ignore `.env.example` và chặn luồng đăng ký production dùng URL localhost khi thiếu cấu hình. TypeScript, lint, npm audit và build sạch không cần secrets đều đạt; production local smoke test các route công khai trả 200, slug không tồn tại trả 404, route có bảo vệ chuyển khách về đăng nhập. Catalog API trả danh sách rỗng. `.env.local` chỉ có Supabase URL/publishable key; Supabase secret, R2, xAI và `NEXT_PUBLIC_SITE_URL` thiếu. Không có Git remote, Vercel link hoặc tài khoản nghiệp vụ thử nghiệm; vì vậy không push/deploy, không ghi dữ liệu production và không thể xác minh post-deploy. Responsive trực quan chưa xác minh do Edge headless bị từ chối quyền truy cập. Chi tiết và điều kiện triển khai trong `docs/PHASE-11-REPORT.md`.
+
+**Chuyển lưu ảnh sản phẩm sang Supabase Storage — 2026-11-24:** Thay API upload R2 bằng Supabase Storage bucket `product-images`, giữ xác minh Admin phía server, giới hạn 5 MB, MIME và chữ ký file. Bỏ AWS S3 dependency và biến R2 khỏi `.env.example`; URL ảnh hiện có trong database giữ nguyên. README/Architecture/Project đã cập nhật. Chưa tạo bucket hoặc upload thử lên Supabase; cần cấu hình bucket public read (chỉ đọc công khai, upload vẫn qua server Admin), dung lượng 5 MB và JPEG/PNG/WebP/GIF trước khi kiểm tra end-to-end.
 
 ## 5. Vấn đề và công việc còn tồn đọng
 
@@ -312,3 +328,118 @@ Phase 0 được ghi nhận hoàn thành theo trạng thái hiện tại và l�
 
 ---
 **Lưu ý:** Cập nhật tài liệu này dựa trên kết quả thực tế. Không đánh dấu hoàn thành chức năng chưa được triển khai và kiểm tra.
+
+### Cải tiến nhập sản phẩm và giao diện cửa hàng — 2026-11-24
+
+**Công việc thực hiện:** Thêm lựa chọn nhanh nhiều màu bằng swatch tròn kèm mã HEX và chip chất liệu trong form Admin; vẫn cho nhập tay và lưu vào các trường `colors`, `material` hiện có. Tinh chỉnh lưới sản phẩm, bộ lọc và bố cục giỏ hàng cho màn hình hẹp.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và production build thành công. Build lần đầu trong sandbox gặp `spawn EPERM` ở bước TypeScript; chạy lại ngoài sandbox thành công. Không thay đổi cấu trúc CSDL. Chưa kiểm tra trực quan trên thiết bị/trình duyệt.
+
+### Bảng quản lý sản phẩm Admin — 2026-11-24
+
+**Công việc thực hiện:** Thay danh sách thẻ Admin bằng bảng tên/giá/danh mục/tồn kho/trạng thái; thêm sửa qua hộp thoại, tìm theo tên/slug, lọc danh mục/trạng thái và sắp xếp theo tên/giá/tồn kho/ngày cập nhật. Truy vấn Admin phân trang 500 bản ghi để không giới hạn ở 200; thao tác xóa tiếp tục là ẩn mềm nhằm giữ dữ liệu và liên kết đơn hàng.
+
+**Kiểm tra:** TypeScript, ESLint, `git diff --check` và production build thành công. Build trong sandbox gặp `spawn EPERM`; chạy ngoài sandbox thành công. Chưa xác minh CRUD với tài khoản Admin và CSDL thật hoặc kiểm tra trực quan trên trình duyệt.
+
+### Tách trang thêm sản phẩm và cố định bố cục Admin — 2026-11-24
+
+**Công việc thực hiện:** Chuyển form tạo sản phẩm sang `/admin/products/new` và thêm liên kết riêng trong sidebar. Khung Admin chiếm viewport; sidebar và vùng nội dung cuộn độc lập, menu chuyển thành lưới trên màn hình hẹp.
+
+**Kiểm tra:** TypeScript, ESLint, `git diff --check` và production build thành công. Build trong sandbox gặp `spawn EPERM`; chạy ngoài sandbox thành công. Chưa kiểm tra trực quan trên các kích thước màn hình thật.
+
+### Danh mục lựa chọn nhanh sản phẩm — 2026-11-24
+
+**Công việc thực hiện:** Thêm bảng `product_attribute_options` qua migration mới để lưu tên/mã HEX màu và tên chất liệu; form thêm/sửa tải lựa chọn từ CSDL và có nút thêm nhanh, lưu xong tự chọn màu/chất liệu vừa tạo. Server Action yêu cầu Admin, kiểm tra tên/mã màu và xử lý trùng tên. Bảng chỉ cấp quyền qua server service role; dữ liệu sản phẩm đang có không bị sửa.
+
+**Kiểm tra:** TypeScript, ESLint, `git diff --check` và production build thành công. Build trong sandbox gặp `spawn EPERM`, chạy lại ngoài sandbox thành công. Lúc ghi nhận, migration chưa được áp dụng lên Supabase.
+
+**Cập nhật 2026-11-24:** Sau lỗi trang Admin do thiếu bảng, áp dụng migration `202611240001_product_attribute_options.sql` lên Supabase production đã liên kết. Xác nhận migration local/remote đồng bộ và bảng có 12 màu, 8 chất liệu. Không sửa dữ liệu sản phẩm hiện hữu.
+
+### Liên kết Admin trên Header — 2026-11-24
+
+**Công việc thực hiện:** Header kiểm tra phiên Auth và role/trạng thái hồ sơ hiện tại phía server; chỉ Admin đang hoạt động thấy nút vào `/admin`. Không dùng role phía client và vẫn giữ kiểm tra quyền ở layout/server actions.
+
+**Kiểm tra:** TypeScript, ESLint, `git diff --check` và production build thành công. Build trong sandbox gặp `spawn EPERM`, chạy lại ngoài sandbox thành công.
+
+### Quản lý danh mục Admin — 2026-11-25
+
+**Công việc thực hiện:** Thay danh sách danh mục dạng thẻ bằng bảng dữ liệu thật có ID, tên/slug, ảnh, mô tả, số sản phẩm, trạng thái và ngày tạo; thêm tìm kiếm, lọc trạng thái, phân trang, modal thêm/sửa, bật/tắt và xóa có xác nhận. Server kiểm tra FK/số sản phẩm trước khi xóa và kiểm tra trùng slug. Schema hiện không có `parent_id`, nên không triển khai danh mục cha/con và không sửa cấu trúc CSDL.
+
+**Kiểm tra:** TypeScript, ESLint, `git diff --check` và production build thành công. Build sandbox gặp `spawn EPERM`, chạy lại ngoài sandbox thành công. Chưa ghi/sửa/xóa danh mục trên CSDL production.
+
+### Quản lý bài hướng dẫn móc len Admin — 2026-11-25
+
+**Công việc thực hiện:** Thay trang bài hướng dẫn cũ bằng danh sách bảng có tìm kiếm, lọc chủ đề/cấp độ/trạng thái và phân trang; thêm modal tạo/sửa với slug tự tạo, nội dung, nguyên liệu, dụng cụ, các bước có thể đổi thứ tự và ảnh riêng, video, liên kết Chart, xem trước và trạng thái nháp/đã xuất bản/đã ẩn. Ảnh mới tải qua Route Handler chỉ dành Admin lên Supabase Storage. Trang khách đọc bài đã xuất bản, tăng lượt xem và hiển thị Chart liên kết. Thao tác xóa là ẩn mềm nhằm giữ dữ liệu liên quan.
+
+**Đối chiếu schema:** CSDL hiện có `lessons`, `charts`, `lesson_favorites` và `lesson_comments`, không có `tutorials`, `tutorial_steps` hay `tutorial_media`. Tái sử dụng `lessons` với `materials`/`steps` JSONB, thêm `publication_status`, `view_count` và bảng nối `lesson_chart_links` bằng migration mới; không tạo lại dữ liệu/bảng nội dung và không áp dụng migration lên Supabase từ lượt này. Nội dung khách hàng được đồng bộ qua bảng `lessons` hiện dùng.
+
+**Kiểm tra:** `npx tsc --noEmit` và `npm run lint` thành công. Cần chạy tuần tự migration `202611250004_tutorial_management.sql` và `202611250005_tutorial_media.sql` trước khi mở các trang này trên Supabase. Chưa xác minh CRUD trên Supabase thật.
+
+### Quản lý video hướng dẫn móc len Admin — 2026-11-25
+
+**Đối chiếu schema:** Các migration trước chỉ có `video_url` trên `lessons` và `charts`; không có bảng `tutorial_media`. Không thay thế hoặc di chuyển các URL đang dùng. Tạo `tutorial_media` bằng migration mới để lưu metadata video riêng, liên kết tùy chọn tới `lessons`, trạng thái, thời lượng, thumbnail và nguồn YouTube/Supabase Storage; policy RLS chỉ cho khách đọc video đã xuất bản gắn với bài học đã xuất bản.
+
+**Công việc thực hiện:** Trang Admin có bảng danh sách, tìm theo tiêu đề, lọc chủ đề/cấp độ/trạng thái, phân trang, thêm/sửa/xóa xác nhận và modal phát thử. Video YouTube được kiểm tra host/ID rồi chuẩn hóa embed; video MP4/WebM tải trực tiếp lên Supabase Storage bằng signed upload token giới hạn cho một object, giới hạn 250 MB, kiểm tra MIME/kích thước/chữ ký tệp trước khi lưu. Metadata có ảnh thu nhỏ, mô tả, thời lượng và liên kết bài hướng dẫn. Trang bài học khách hàng hiển thị video liên kết đã xuất bản.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và `npm run build` thành công. Cần chạy migration `202611250005_tutorial_media.sql` để tạo bảng và hai bucket Supabase Storage. Chưa xác minh CRUD hoặc tải/phát video qua Supabase thật.
+
+### Đồng nhất lưu trữ ảnh bài hướng dẫn — 2026-11-25
+
+**Cập nhật:** Chuyển endpoint tải ảnh đại diện, ảnh từng bước và ảnh thu nhỏ video sang bucket Supabase Storage `tutorial-images`. Chuyển cả video MP4/WebM sang bucket `tutorial-videos`, tải bằng signed upload token; toàn bộ ảnh và video mới hiện dùng Supabase Storage. Route/API ký tải kiểm tra Admin phía server, giới hạn dung lượng, MIME và chữ ký tệp. Các URL media cũ trong CSDL không bị thay đổi để tránh làm hỏng nội dung đang dùng; chúng tiếp tục hoạt động cho tới khi được tải lại/chuyển riêng. Đã gỡ AWS SDK và biến môi trường R2 khỏi ứng dụng.
+
+**Cấu hình cần thiết:** Migration `202611250005_tutorial_media.sql` tạo/cấu hình hai bucket public `tutorial-images` (5 MB, JPEG/PNG/WebP/GIF) và `tutorial-videos` (250 MB, MP4/WebM). Giới hạn toàn dự án Supabase Storage cũng phải cho phép video 250 MB. Upload dùng server-only Supabase Secret key để ký URL/token sau xác thực Admin; trình duyệt chỉ nhận signed token giới hạn tệp, không nhận service key.
+
+**Kiểm tra sau khi thống nhất Supabase Storage — 2026-11-25:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và production build đều thành công. Chưa áp dụng migration hoặc thử signed upload với Supabase thật. Các URL media R2 đã lưu từ trước được giữ nguyên trong dữ liệu; cần chuyển riêng nếu muốn ngừng dịch vụ R2 hoàn toàn.
+
+### Quản lý thư viện Chart Admin — 2026-11-25
+
+**Đối chiếu cấu trúc:** Tái sử dụng bảng `charts`, `chart_favorites`, `lesson_chart_links` và `tutorial_media` hiện có trong dự án. Migration `202611250006_chart_library_management.sql` bổ sung metadata tác giả/nguồn/PDF/AI/lượt xem, bảng thư viện nhiều ảnh `chart_images`, hai bucket Supabase Storage và RPC ghi chart cùng ảnh/liên kết bài học. Ảnh đại diện chart cũ được đưa vào thư viện bằng URL hiện hữu; không di chuyển hoặc xóa tệp cũ. Không áp dụng migration lên Supabase trong lượt này.
+
+**Đã triển khai:** Trang Admin kiểm tra quyền server, có tìm kiếm, lọc chủ đề/mức độ/trạng thái, sắp xếp, phân trang, thống kê lượt xem/yêu thích, thêm/sửa/xóa có xác nhận, tải nhiều ảnh và PDF qua signed upload token, xem trước, nguyên liệu/ký hiệu/hướng dẫn, tác giả/nguồn, liên kết bài học/video, xuất bản/ẩn. Chi tiết chart khách hàng hiển thị thư viện ảnh, PDF, liên kết video/bài học, tác giả/nguồn và thống kê. Chartbox nhận context từ chart đã xuất bản thông qua server, không tin nội dung chart gửi từ trình duyệt.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và `npm run build` thành công. Trong sandbox, tiến trình con của bước TypeScript trong build gặp `spawn EPERM`; chạy lại build với quyền chạy tiến trình con thì hoàn tất. Cần áp dụng migrations `202611250004_tutorial_management.sql`, `202611250005_tutorial_media.sql`, rồi `202611250006_chart_library_management.sql` theo thứ tự trước khi sử dụng trang quản trị trên Supabase. Chưa kiểm thử CRUD, upload, AI với Supabase/xAI thật.
+
+### Quản lý khuyến mãi và mã giảm giá — 2026-11-25
+
+**Đối chiếu schema:** Dùng lại `promotions` vì `orders.promotion_id` đang tham chiếu bảng đó; không tạo bảng master `coupons` trùng lặp. Migration `202611250007_coupon_management.sql` thêm giới hạn lượt/người, phạm vi sản phẩm/danh mục, bảng nối phạm vi và `coupon_usages`; backfill usage từ các đơn hàng cũ có mã. Migration chưa được áp dụng lên Supabase.
+
+**Đã triển khai:** Admin có danh sách tìm kiếm/lọc/trạng thái/sắp xếp/phân trang, thống kê lượt dùng, tạo/sửa/vô hiệu hóa và chọn giảm phần trăm/số tiền, tối thiểu/tối đa, giới hạn, lịch và phạm vi áp dụng. Mã đang chạy được hiển thị ở trang chủ và khách có thể xem preview trong giỏ/checkout. Giá preview được tính trên server, còn checkout COD gọi RPC PostgreSQL nguyên tử để xác minh người dùng, tồn kho, thời hạn, phạm vi và giới hạn; máy chủ tính lại giảm giá, ghi đơn/chi tiết/lịch sử dùng, trừ kho và xóa đúng giỏ hàng đã chụp. Tất cả rollback khi thao tác thất bại. Service role không được gửi xuống trình duyệt.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và `npm run build` đều thành công. Build đầu tiên trong sandbox gặp `spawn EPERM` ở tiến trình TypeScript; chạy lại ngoài sandbox hoàn tất. Chưa chạy CRUD, checkout hoặc migration trên Supabase thật. Cần áp dụng migration sau các migration nền `202611250004`–`202611250006` (cùng schema gốc) trước khi dùng chức năng trên Supabase; kiểm tra kỹ môi trường đích và sao lưu trước khi áp dụng.
+
+### Dashboard thống kê doanh thu và đơn hàng — 2026-11-25
+
+**Đối chiếu schema:** Thống kê dùng `orders`, `order_items`, `products`, `categories`, `user_profiles`. Schema không có bảng `payments`; phương thức/trạng thái thanh toán lưu trong `orders.payment_method` và `orders.payment_status`. Migration `202611250008_admin_dashboard_analytics.sql` thêm index và RPC tổng hợp, không tạo bảng thống kê/snapshot. Doanh thu chỉ tính đơn `COMPLETED` + `PAID`, loại đơn hủy và trạng thái `REFUNDED`. Chưa có dữ liệu hoàn tiền một phần; lợi nhuận không tính vì không lưu giá vốn.
+
+**Đã triển khai:** Dashboard Admin có kỳ hôm nay/7 ngày/30 ngày/tháng/năm/khoảng tùy chỉnh, so sánh kỳ liền trước, chỉ số tổng quan, biểu đồ doanh thu/đơn/trạng thái/danh mục/phương thức thanh toán, sản phẩm bán chạy/bán chậm/tồn thấp/hết hàng, khách mới/đã mua/top chi tiêu, đơn gần đây và CSV. Mantine Charts truy vấn qua RPC phía PostgreSQL; UI tự làm mới mỗi phút và có trạng thái tải/rỗng. CSV xuất số liệu cùng tên và tổng chi tiêu của top khách hàng, không xuất email/số điện thoại/địa chỉ.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và `npm run build` thành công; route `/api/admin/dashboard/export` có trong build. Chưa áp dụng migration hoặc kiểm tra bằng dữ liệu Supabase thật; cần áp dụng migration `202611250008_admin_dashboard_analytics.sql` sau khi xác minh schema và môi trường đích. Chức năng chỉ truy cập sau `requireAdmin`; RPC cũng kiểm tra hồ sơ Admin hoạt động.
+
+### Rà soát toàn bộ trang quản trị — 2026-11-25
+
+**Đã rà soát:** tổ chức `src/app/admin`, quyền tại layout/page/Server Actions/API, cách dùng Supabase service role, các migration/schema/RLS trong repository, CRUD và lọc/phân trang ở từng nhóm sản phẩm/danh mục/đơn hàng/người dùng/bài học/video/chart/khuyến mãi, luồng tồn kho và thống kê, trạng thái lỗi/rỗng, cùng CSS responsive Admin. Các trang, actions và route Admin được quét đều có `requireAdmin()` phía server. Service role chỉ nằm trong module server-only; `.env.local` không được commit. RLS/migration được rà soát ở mã nguồn, không truy cập hay sửa CSDL Supabase thật.
+
+**Đã sửa:** thống kê chi tiêu trong quản lý người dùng chỉ cộng đơn `COMPLETED` và `PAID`; trước đó đơn chưa thanh toán hoặc đã hoàn tiền có thể bị cộng. Thêm migration `202611250009_admin_order_payment_integrity.sql` để hai RPC trạng thái đơn/thanh toán tự xác thực Admin đang hoạt động, chặn hủy đơn đã thanh toán trước khi ghi nhận hoàn tiền và chặn ghi nhận thanh toán cho đơn đã hủy. Giữ cập nhật tồn kho và lịch sử trạng thái trong cùng transaction. Migration chỉ thay function, không thay bảng hoặc đụng dữ liệu hiện có; chưa áp dụng lên Supabase.
+
+**Kiểm tra:** `npx tsc --noEmit`, `npm run lint`, `git diff --check` và `npm run build` thành công. Build trong sandbox gặp `spawn EPERM` tại worker TypeScript; lần chạy được cấp quyền tiến trình hoàn tất đầy đủ.
+
+**Vấn đề còn lại:** quản lý sản phẩm và người dùng hiện tải nhiều/toàn bộ dữ liệu rồi làm một phần tìm kiếm/lọc/phân trang trong ứng dụng; cần chuyển lọc và phân trang xuống Postgres khi số bản ghi tăng. Đếm sản phẩm theo danh mục và đếm yêu thích chart có truy vấn bổ sung theo từng bản ghi; dữ liệu lớn có thể cần RPC tổng hợp. Giao diện Admin đã có khung responsive và bảng cuộn ngang nhưng một số trang dùng Mantine, một số dùng CSS/native controls, nên chưa hoàn toàn đồng nhất. Không thể xác nhận trạng thái thực tế của RLS, migration, bucket Storage hay CRUD trên Supabase vì không kết nối CSDL thật trong lần rà soát này. Cần áp dụng các migration đang chờ theo đúng thứ tự ở môi trường đã xác minh, gồm migration `202611250009` sau `202611250008`, rồi kiểm tra tích hợp bằng tài khoản Admin/User riêng.
+
+### Chuyển Chartbox AI sang Gemini — 2026-11-25
+
+**Đã triển khai:** Thay tích hợp xAI bằng Gemini REST `generateContent` với model `gemini-3.8-flash`; key lấy từ `GEMINI_API_KEY` chỉ phía máy chủ. Giữ nguyên Route Handler, kiểm tra đầu vào, giới hạn yêu cầu, timeout và giao diện. Chuyển lịch sử assistant thành role `model`, ảnh PNG/JPEG thành `inline_data`, và cập nhật thông báo quyền riêng tư cùng tài liệu cấu hình.
+
+**Cấu hình cần làm khi chuyển đổi:** Thêm `GEMINI_API_KEY` vào `.env.local` khi chạy local và biến môi trường Production/Preview tương ứng trên Vercel; sau đó khởi động lại ứng dụng hoặc redeploy. Không đưa key vào Git hoặc biến `NEXT_PUBLIC_*`. Tài liệu Gemini xác nhận endpoint `generateContent`, header `x-goog-api-key`, hỗ trợ nội dung ảnh inline và model stable được chọn. Tại thời điểm chuyển đổi, chưa gửi yêu cầu thật vì biến key chưa được cấu hình.
+
+**Rà soát lỗi chatbot — 2026-11-25:** Xác nhận biến `GEMINI_API_KEY` có mặt và không rỗng mà không đọc/in giá trị. Một request hợp lệ đến `/api/chatbot` hết thời gian 45 giây và trả 504; log local cũng có phản hồi Gemini 503. Gọi thẳng Gemini từ môi trường kiểm tra cũng hết thời gian, nên chưa thể xác nhận key/model qua phản hồi thật. Thêm một lần retry giới hạn khi nhận 503 và thông báo riêng cho lỗi dịch vụ tạm quá tải; 429 quota và 504 timeout vẫn có thông báo riêng. `npx tsc --noEmit`, `npm run lint`, `git diff --check` đạt. Chưa chạy build trong lượt rà soát này.
+### Tải video hướng dẫn qua Supabase Storage — 2026-11-27
+
+Trang Admin tải MP4/WebM theo từng phần bằng TUS, hiển thị tiến độ và tự thử lại khi kết nối gián đoạn. Máy chủ vẫn kiểm tra quyền Admin và cấp token theo đường dẫn từng tệp.
+
+Đã tải tệp kiểm tra hơn 6 MB lên bucket thật bằng token ký, xác nhận kích thước tệp từ URL công khai và xóa tệp kiểm tra. Dù bucket khai báo 250 MB, Supabase chấp nhận mở phiên tải 50 MB và trả HTTP 413 ở 51 MB. Biểu mẫu và API áp dụng mặc định 50 MB. Khi giới hạn toàn dự án được tăng trong Supabase, đặt `SUPABASE_STORAGE_GLOBAL_LIMIT_MB` theo giá trị mới rồi khởi động lại hoặc triển khai lại ứng dụng. Chưa kiểm tra biểu mẫu bằng phiên đăng nhập Admin trên trình duyệt.
+
+### Nâng cấp giao diện cửa hàng và quản trị — 2026-11-27
+
+Áp dụng bảng màu và typography chung, dùng Be Vietnam Pro qua `next/font`, thay banner bằng ảnh chụp có giấy phép, thêm tìm kiếm ở header, menu và bộ lọc dạng Drawer trên thiết bị hẹp. Dùng `next/image` cho ảnh cửa hàng, tối ưu ảnh Supabase công khai và hiển thị ảnh dự phòng khi lỗi. Quản trị dùng hệ thống màu, điều hướng thu gọn và trạng thái tải/lỗi chung.
+
+Production build, TypeScript, lint và kiểm tra diff đều đạt. Chrome kiểm tra các trang công khai ở 12 độ rộng từ 320 đến 2560 px, xác nhận menu, Drawer bộ lọc và ảnh dự phòng hoạt động. Các trang yêu cầu đăng nhập được kiểm tra chuyển hướng. Chưa kiểm tra giao diện trong phiên đăng nhập Admin hoặc thao tác đặt hàng.

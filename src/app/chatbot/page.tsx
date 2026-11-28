@@ -7,10 +7,12 @@ export const metadata: Metadata = {
   description: "Trợ lý AI giải thích chart và hỗ trợ học móc len.",
 };
 
-export default function ChatbotPage() {
+export default async function ChatbotPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const value = Array.isArray(params.chart) ? params.chart[0] : params.chart;
+  const chartSlug = value && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 220 ? value : undefined;
   return <main className={styles.page}><div className={styles.container}>
-    <header className={styles.header}><p className={styles.eyebrow}>TRỢ LÝ HỌC MÓC LEN</p><h1>Chartbox AI</h1><p>Hỏi về ký hiệu chart, cách làm từng bước, lựa chọn len và kim, hoặc gửi ảnh chart để cùng xem.</p></header>
-    <ChartboxChat />
-    <p className={styles.privacyNote}>Câu hỏi và ảnh được gửi qua máy chủ Crochet Shop đến xAI để tạo câu trả lời. Ảnh không được lưu trong lịch sử phía máy chủ.</p>
+    <ChartboxChat chartSlug={chartSlug}/>
+    <p className={styles.privacyNote}>Câu hỏi và ảnh được gửi đến Google Gemini. Ảnh không lưu trong lịch sử máy chủ.</p>
   </div></main>;
 }

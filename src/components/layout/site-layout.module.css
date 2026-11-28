@@ -2,6 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: linear-gradient(180deg, #eaf4e2, transparent 24rem);
 }
 
 .content {
@@ -26,3 +27,4 @@
 .skipLink:focus {
   transform: translateY(0);
 }
+.site:has([data-admin-shell]) :is(.storeChrome, .skipLink) { display: none; }

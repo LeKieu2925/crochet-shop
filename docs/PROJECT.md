@@ -101,7 +101,7 @@ Các chủ đề dự kiến:
 - Quần áo.
 - Phụ kiện.
 ### 4.7. Chatbot AI – Chartbox AI
-Tích hợp xAI Responses API với model Grok 4.7 đã được xác nhận trong tài liệu API hiện hành; API key chỉ tồn tại phía máy chủ.
+Tích hợp Gemini API qua Route Handler phía máy chủ; API key chỉ tồn tại phía máy chủ.
 Các chức năng:
 - Giải thích ký hiệu trong Chart móc len.
 - Hướng dẫn các bước thực hiện.
@@ -142,8 +142,8 @@ Có thể mở rộng chức năng phân tích hình ảnh Chart nếu API và m
 | Database | Supabase PostgreSQL |
 | Authentication | Supabase Auth |
 | Truy cập dữ liệu | Supabase Client; xử lý ở phía server và áp dụng Row Level Security (RLS) |
-| File Storage | Cloudflare R2 |
-| AI | Grok 4.7 – xAI Responses API |
+| File Storage | Supabase Storage |
+| AI | Gemini API – `gemini-3.8-flash` |
 | Runtime | Node.js |
 | Package Manager | npm hoặc pnpm |
 | Code Editor | Visual Studio Code |

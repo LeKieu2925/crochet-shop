@@ -2,11 +2,12 @@ import Link from "next/link";
 import { requireSignedInUser } from "@/lib/auth/permissions";
 import { loadCart } from "@/services/cart-order.service";
 import { removeCartAction, updateCartAction } from "./actions";
+import { CouponBox } from "@/components/cart/coupon-box";
 import styles from "./shop-flow.module.css";
 
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 
-export default async function CartPage({ searchParams }: { searchParams: Promise<{ error?: string; added?: string; updated?: string; removed?: string }> }) {
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ error?: string; added?: string; updated?: string; removed?: string; coupon?: string }> }) {
   const { user } = await requireSignedInUser();
   const query = await searchParams;
   let cart;
@@ -24,7 +25,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         <strong>{row.product ? money.format(Number(row.product.price) * row.quantity) : "—"}</strong>
         <form action={removeCartAction}><input type="hidden" name="itemId" value={row.id} /><button className={styles.linkButton}>Xóa</button></form>
       </section>)}</div>
-      <section className={styles.summary}><p>Tạm tính <strong>{money.format(total)}</strong></p><p>Phí giao hàng sẽ được xác nhận khi xử lý đơn.</p><Link className={styles.primary} href="/checkout">Tiến hành đặt hàng</Link></section>
+      <section className={styles.summary}><p>Tạm tính <strong>{money.format(total)}</strong></p><p>Phí giao hàng sẽ được xác nhận khi xử lý đơn.</p><CouponBox mode="cart" initialCode={query.coupon}/><Link className={styles.primary} href="/checkout">Tiến hành đặt hàng</Link></section>
     </>}
   </main>;
 }

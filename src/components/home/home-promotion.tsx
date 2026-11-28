@@ -1,23 +1,26 @@
-import { Button, Container, Text, Title } from "@mantine/core";
+import { Container, Text, Title } from "@mantine/core";
+import type { PublicPromotion } from "@/services/promotion.service";
+import { LinkButton } from "@/components/layout/link-button";
 import styles from "./home-page.module.css";
 
-export function HomePromotion() {
+export function HomePromotion({ promotions }: { promotions: PublicPromotion[] }) {
+  const featured = promotions[0];
   return (
     <section className={styles.promotionSection} aria-labelledby="promotion-title">
       <Container size="xl">
         <div className={styles.promotion}>
           <div className={styles.promotionDecor} aria-hidden="true">✳</div>
           <div className={styles.promotionCopy}>
-            <Text className={styles.promotionEyebrow}>Góc ưu đãi thủ công</Text>
             <Title order={2} id="promotion-title" className={styles.promotionTitle}>
-              Những điều dễ thương đang được chuẩn bị.
+              Ưu đãi
             </Title>
             <Text className={styles.promotionDescription}>
-              Các chương trình dành cho bạn sẽ được cập nhật tại đây. Trong lúc chờ đợi, hãy tìm cảm hứng cho món đồ móc tiếp theo.
+              {featured ? `${featured.discount_type === "PERCENTAGE" ? `Giảm ${featured.discount_value}%` : `Giảm ${new Intl.NumberFormat("vi-VN").format(featured.discount_value)}đ`} với mã ${featured.code} tại giỏ hàng.` : "Chưa có ưu đãi đang áp dụng."}
             </Text>
-            <Button component="a" href="/products" radius="xl" variant="white" color="blue">
-              Ghé xem cửa hàng
-            </Button>
+            {promotions.length ? <div className={styles.promotionCodes}>{promotions.map((promotion) => <div key={promotion.code} className={styles.promotionCode}><strong>{promotion.code}</strong><span>{promotion.name}</span><small>{promotion.application_scope === "ALL" ? "Toàn bộ sản phẩm" : promotion.application_scope === "CATEGORIES" ? "Danh mục được chọn" : "Sản phẩm được chọn"} · Đơn tối thiểu {new Intl.NumberFormat("vi-VN").format(promotion.minimum_order_amount)}đ · Hạn {new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(promotion.ends_at))}</small></div>)}</div> : null}
+            <LinkButton href="/products" radius="xl" variant="white" color="blue">
+              Xem sản phẩm
+            </LinkButton>
           </div>
           <div className={styles.promotionOrbs} aria-hidden="true">
             <span />

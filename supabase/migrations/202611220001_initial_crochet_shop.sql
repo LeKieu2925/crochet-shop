@@ -440,3 +440,4 @@ create policy chat_messages_insert_own_user_role on public.chat_messages
 
 -- Hàm trigger chỉ cập nhật dấu thời gian, không thực hiện truy vấn đặc quyền.
 revoke all on function public.set_updated_at() from public, anon, authenticated;
+--đã chạy
