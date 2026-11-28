@@ -45,7 +45,14 @@ export function AdminDashboard({ analytics, filters }: { analytics: DashboardAna
   ];
 
   return <div className={styles.dashboard}>
-    <Form key={JSON.stringify(filters)} className={styles.filters} action="/admin">
+    <Form key={JSON.stringify(filters)} className={styles.filters} action="/admin" onSubmit={(event) => {
+      event.preventDefault();
+      const params = new URLSearchParams();
+      for (const [key, value] of new FormData(event.currentTarget)) {
+        if (typeof value === "string" && value) params.set(key, value);
+      }
+      startTransition(() => router.push(`/admin?${params}`, { scroll: false }));
+    }}>
       <label>Kỳ thống kê<select suppressHydrationWarning name="period" defaultValue={filters.period} onChange={(event) => { const custom = document.getElementById("dashboard-custom-dates"); if (custom) custom.hidden = event.currentTarget.value !== "custom"; }}>
         {Object.entries(periodNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>

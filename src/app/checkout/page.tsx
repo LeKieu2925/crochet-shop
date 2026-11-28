@@ -1,17 +1,29 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { CheckoutSkeleton } from "./checkout-skeleton";
 import { redirect } from "next/navigation";
 import { requireSignedInUser } from "@/lib/auth/permissions";
 import { loadCart } from "@/services/cart-order.service";
 import { checkoutAction } from "./actions";
 import styles from "@/app/cart/shop-flow.module.css";
 import { CouponBox } from "@/components/cart/coupon-box";
+import { RetryDataButton } from "@/components/layout/catalog-navigation";
 
 const money = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
 
-export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string; code?: string }> }) {
-  const { user, profile } = await requireSignedInUser();
+type SearchParams = Promise<{ error?: string; code?: string }>;
+
+export default async function CheckoutPage({ searchParams }: { searchParams: SearchParams }) {
+  const account = await requireSignedInUser();
+  return <Suspense fallback={<CheckoutSkeleton />}><CheckoutContent account={account} searchParams={searchParams} /></Suspense>;
+}
+
+async function CheckoutContent({ account: { user, profile }, searchParams }: {
+  account: Awaited<ReturnType<typeof requireSignedInUser>>;
+  searchParams: SearchParams;
+}) {
   let cart;
-  try { cart = await loadCart(user.id); } catch { return <main className={styles.page}><p className={styles.error}>Không thể tải giỏ hàng.</p></main>; }
+  try { cart = await loadCart(user.id); } catch { return <main className={styles.page}><div className={styles.error} role="alert"><p>Không thể tải giỏ hàng.</p><RetryDataButton /></div></main>; }
   if (!cart.length || cart.some((row) => !row.product)) redirect("/cart");
   const params = await searchParams;
   const total = cart.reduce((sum, row) => sum + Number(row.product!.price) * row.quantity, 0);

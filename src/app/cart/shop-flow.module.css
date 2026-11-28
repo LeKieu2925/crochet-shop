@@ -5,4 +5,7 @@
 .checkoutGrid { margin-top: var(--space-4); }
 .form select, .form input, .form textarea { min-width: 0; }
 .summary { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .cartLoadingRemove { grid-column: 2; grid-row: 3; justify-self: end; }
+}
 .summary a:not(.primary), .panel a:not(.primary) { color: var(--color-yarn-blue-800); text-decoration: underline; }

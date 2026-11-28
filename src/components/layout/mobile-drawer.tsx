@@ -3,6 +3,7 @@
 import { Button, Drawer } from "@mantine/core";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
+import { CatalogUpdateStatus } from "./catalog-navigation";
 
 function DrawerContent({ title, label, className, children }: {
   title: string;
@@ -18,6 +19,7 @@ function DrawerContent({ title, label, className, children }: {
   return <>
     <Button type="button" variant="default" className={className} aria-label={title} onClick={() => setOpenedAt(location)}>{label}</Button>
     <Drawer opened={openedAt === location} onClose={() => setOpenedAt(null)} title={title} size="min(100%, 24rem)" closeButtonProps={{ "aria-label": "Đóng" }}>
+      <CatalogUpdateStatus />
       <div onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a")) setOpenedAt(null);
       }}>{children}</div>

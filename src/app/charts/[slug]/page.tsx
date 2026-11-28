@@ -1,4 +1,5 @@
 import { StoreImage } from "@/components/layout/store-image";
+import { RetryDataButton } from "@/components/layout/catalog-navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChartFavoriteButton } from "@/components/learning/learning-actions";
@@ -9,7 +10,7 @@ import { getChartBySlug, getLearningViewer, isChartFavorite, isSafeMediaUrl } fr
 export default async function ChartDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const result = await getChartBySlug(slug);
-  if (result.error) return <main className={styles.page}><div className={styles.container}><p className={styles.error} role="alert">{result.error}</p><Link href="/charts">Quay lại thư viện Chart</Link></div></main>;
+  if (result.error) return <main className={styles.page}><div className={styles.container}><div className={styles.error} role="alert"><p>{result.error}</p><RetryDataButton /></div><Link href="/charts">Quay lại thư viện Chart</Link></div></main>;
   if (!result.data) notFound();
   const chart = result.data;
   const viewer = await getLearningViewer();

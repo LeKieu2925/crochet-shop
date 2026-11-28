@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getProductImageUrls } from "@/lib/products/images";
 import { getActiveProductBySlug } from "@/services/product.service";
 import { AddToCartForm } from "@/app/cart/add-to-cart-form";
+import { RetryDataButton } from "@/components/layout/catalog-navigation";
 import styles from "@/components/products/products.module.css";
 
 const priceFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 });
@@ -12,7 +13,7 @@ const priceFormatter = new Intl.NumberFormat("vi-VN", { style: "currency", curre
 export default async function ProductDetailPage({ params }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
   const result = await getActiveProductBySlug(slug);
-  if (result.error) return <main className={styles.page}><Container size="xl"><p className={styles.error}>{result.error}</p></Container></main>;
+  if (result.error) return <main className={styles.page}><Container size="xl"><div className={styles.error} role="alert"><p>{result.error}</p><RetryDataButton /></div></Container></main>;
   if (!result.data) notFound();
 
   const product = result.data;
@@ -32,7 +33,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
             {product.material ? <p><strong>Chất liệu:</strong> {product.material}</p> : null}
             {colors.length ? <p><strong>Màu sắc:</strong> {colors.join(", ")}</p> : null}
             {product.description ? <p>{product.description}</p> : null}
-            <AddToCartForm productId={product.id} stock={product.stock} colors={colors} />
+            <AddToCartForm key={product.id} productId={product.id} stock={product.stock} colors={colors} />
           </div>
         </article>
       </Container>

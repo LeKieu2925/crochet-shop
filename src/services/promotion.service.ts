@@ -17,16 +17,16 @@ const cents = (amount: number) => Math.round(amount * 100);
 
 export type PublicPromotion = Pick<Database["public"]["Tables"]["promotions"]["Row"], "code" | "name" | "description" | "discount_type" | "discount_value" | "minimum_order_amount" | "maximum_discount_amount" | "starts_at" | "ends_at" | "application_scope">;
 
-export async function getCurrentPublicPromotions(): Promise<PublicPromotion[]> {
+export async function getCurrentPublicPromotions(): Promise<PublicPromotion[] | null> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from("promotions")
       .select("code, name, description, discount_type, discount_value, minimum_order_amount, maximum_discount_amount, starts_at, ends_at, application_scope")
       .eq("is_active", true).lte("starts_at", new Date().toISOString()).gt("ends_at", new Date().toISOString())
       .order("ends_at", { ascending: true }).limit(3);
-    if (error) { console.error("Current public promotions query failed:", error.message); return []; }
+    if (error) { console.error("Current public promotions query failed:", error.message); return null; }
     return data ?? [];
-  } catch (error) { console.error("Current public promotions query unavailable:", error); return []; }
+  } catch (error) { console.error("Current public promotions query unavailable:", error); return null; }
 }
 
 /** Tính bản xem trước từ dữ liệu CSDL. Đơn hàng sẽ tính và kiểm tra lại trong RPC giao dịch. */

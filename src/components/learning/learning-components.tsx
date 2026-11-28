@@ -1,4 +1,4 @@
-import Form from "next/form";
+import { CatalogFilterForm, CatalogUpdateLink } from "@/components/layout/catalog-navigation";
 import { StoreImage } from "@/components/layout/store-image";
 import Link from "next/link";
 import type { CrochetChart, Lesson } from "@/services/learning.service";
@@ -9,12 +9,12 @@ import catalogStyles from "@/components/products/products.module.css";
 const levels: Record<string, string> = { BEGINNER: "Cơ bản", INTERMEDIATE: "Trung cấp", ADVANCED: "Nâng cao" };
 
 export function LearningFilters({ action, query, level, topic, topics, topicLabel = "Chủ đề", searchLabel = "Tìm Chart" }: { action: string; query?: string; level?: string; topic?: string; topics: string[]; topicLabel?: string; searchLabel?: string }) {
-  return <Form key={JSON.stringify([query, level, topic])} action={action} className={catalogStyles.filters}>
+  return <CatalogFilterForm key={JSON.stringify([query, level, topic])} action={action} className={catalogStyles.filters}>
     <label className={catalogStyles.filterField}>{searchLabel}<input name="q" type="search" maxLength={100} defaultValue={query} /></label>
     <label className={catalogStyles.filterField}>Cấp độ<select name="level" defaultValue={level ?? ""}><option value="">Tất cả</option><option value="BEGINNER">Cơ bản</option><option value="INTERMEDIATE">Trung cấp</option><option value="ADVANCED">Nâng cao</option></select></label>
     <label className={catalogStyles.filterField}>{topicLabel}<select name="topic" defaultValue={topic ?? ""}><option value="">Tất cả</option>{topics.map((item) => <option value={item} key={item}>{item}</option>)}</select></label>
-    <div className={catalogStyles.filterActions}><button type="submit">Lọc</button>{query || level || topic ? <Link href={action}>Xóa lọc</Link> : null}</div>
-  </Form>;
+    <div className={catalogStyles.filterActions}><button type="submit">Lọc</button>{query || level || topic ? <CatalogUpdateLink href={action}>Xóa lọc</CatalogUpdateLink> : null}</div>
+  </CatalogFilterForm>;
 }
 
 export function LessonCard({ lesson }: { lesson: Lesson }) {
@@ -57,9 +57,9 @@ export function LearningPager({ path, page, pageSize, count, query, pageParam = 
     return `${path}?${params.toString()}${anchor ? `#${anchor}` : ""}`;
   };
   return <nav className={styles.pager} aria-label="Phân trang">
-    {page > 1 ? <Link href={href(page - 1)}>← Trang trước</Link> : <span />}
+    {page > 1 ? <CatalogUpdateLink href={href(page - 1)}>← Trang trước</CatalogUpdateLink> : <span />}
     <span>Trang {page} / {pages}</span>
-    {page < pages ? <Link href={href(page + 1)}>Trang sau →</Link> : <span />}
+    {page < pages ? <CatalogUpdateLink href={href(page + 1)}>Trang sau →</CatalogUpdateLink> : <span />}
   </nav>;
 }
 

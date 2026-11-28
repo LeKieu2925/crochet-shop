@@ -15,11 +15,11 @@
 .imagePlaceholder { padding: 1rem; text-align: center; }
 .stockBadge { position: absolute; top: .75rem; left: .75rem; z-index: 1; padding: .35rem .6rem; border-radius: 999px; background: var(--mantine-color-red-6); color: white; font-size: .8rem; }
 .productInfo { padding: 1rem; }
-.categoryName { margin: 0 0 .35rem; color: var(--color-text-muted); font-size: .83rem; }
-.productName { display: block; min-height: 3rem; color: var(--color-text); font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; text-decoration: none; }
-.priceRow { display: flex; align-items: baseline; gap: .65rem; margin-top: .75rem; color: var(--color-yarn-blue-800); }
+.categoryName { block-size: 1.25rem; margin: 0 0 .35rem; overflow: hidden; color: var(--color-text-muted); font-size: .83rem; line-height: 1.25rem; text-overflow: ellipsis; white-space: nowrap; }
+.productName { display: -webkit-box; block-size: 3rem; overflow: hidden; color: var(--color-text); font-size: 1rem; font-weight: 600; line-height: 1.5rem; overflow-wrap: anywhere; text-decoration: none; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.priceRow { display: flex; min-block-size: 1.6rem; align-items: baseline; gap: .65rem; margin-top: .75rem; color: var(--color-yarn-blue-800); }
 .priceRow del { color: var(--color-text-muted); font-size: .9rem; }
-.stockAvailable, .stockUnavailable { margin: .6rem 0 0; color: var(--mantine-color-green-8); font-size: .9rem; }
+.stockAvailable, .stockUnavailable { min-block-size: 1.44rem; margin: .6rem 0 0; color: var(--mantine-color-green-8); font-size: .9rem; }
 .stockUnavailable { color: var(--mantine-color-red-7); }
 .empty { padding: 2rem; border-radius: var(--radius-card); background: var(--color-media); color: var(--color-text-muted); text-align: center; }
 .error { padding: 1rem; border: 1px solid var(--mantine-color-red-3); border-radius: .75rem; color: var(--mantine-color-red-8); }
@@ -35,8 +35,10 @@
 
 .catalog, .results { min-width: 0; }
 .catalog { margin-top: var(--space-4); }
-.resultsBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
-.resultsBar p { color: var(--color-text-muted); overflow-wrap: anywhere; }
+.resultsBar { display: flex; min-block-size: 44px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.resultSummary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .65rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.resultSummary [role="status"] { color: var(--color-yarn-blue-800); }
+.error button { min-height: 44px; margin-top: .35rem; padding-inline: .9rem; border: 1px solid currentColor; border-radius: var(--radius-card); background: var(--color-surface); color: inherit; font: inherit; cursor: pointer; }
 .filterSidebar { display: none; }
 .filters { background: var(--color-surface); }
 .filterActions, .priceRow { flex-wrap: wrap; }

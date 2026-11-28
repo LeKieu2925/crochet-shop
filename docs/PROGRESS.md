@@ -474,3 +474,9 @@ Tách thêm các vùng chờ trên trang chủ để danh mục, sản phẩm n�
 Trang đăng nhập và đăng ký khách hàng dùng chung bố cục có ảnh len và chuyển sang một cột trên màn hình nhỏ. Trang tài khoản làm nổi bật thông tin hồ sơ, Việt hóa vai trò và bổ sung nhãn trạng thái đơn đang chuẩn bị.
 
 Production build, ESLint và kiểm tra diff đạt. HTTP local xác nhận đăng nhập, đăng ký và đăng nhập Admin trả 200, /account chuyển khách chưa đăng nhập sang trang đăng nhập. Chưa kiểm thử trực quan hoặc kiểm thử bằng phiên khách hàng đã đăng nhập.
+
+### Skeleton và trạng thái cập nhật dữ liệu — 2026-11-28
+
+Dùng Mantine Skeleton với lưới và khung ảnh hiện có cho trang chủ, danh sách và chi tiết sản phẩm, bài học và Chart, tài khoản, giỏ hàng, thanh toán và Tổng quan Admin. Luồng lọc danh sách dùng chuyển tiếp của App Router, giữ kết quả đang hiển thị và báo đang cập nhật. Tách lỗi truy vấn khỏi kết quả rỗng và cho thử lại với URL hiện tại.
+
+Chrome 390 px với mạng 3G giả lập xác nhận khung ảnh sản phẩm 173 × 129,75 px, vị trí thẻ và giá trùng giữa skeleton và thẻ thật. Hai lượt lọc gửi liên tiếp giữ kết quả cũ trong khi chờ và hiển thị truy vấn mới nhất. Đã kiểm tra thử lại, ID sản phẩm trong biểu mẫu giỏ hàng và chuyển hướng khi gửi biểu mẫu mà chưa đăng nhập. HTTP local phân biệt đúng truy vấn thành công nhưng rỗng với truy vấn lỗi. TypeScript, ESLint, production build và kiểm tra diff đạt. Chưa kiểm tra thao tác ghi giỏ hàng hoặc đặt hàng trong phiên đã đăng nhập.

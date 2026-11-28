@@ -1,4 +1,6 @@
 import { requireSignedInUser } from "@/lib/auth/permissions";
+import { Suspense } from "react";
+import { AccountSkeleton } from "./account-skeleton";
 import {
   FavoriteList,
   PasswordForm,
@@ -6,6 +8,7 @@ import {
   SignOutButton,
 } from "@/components/account/account-forms";
 import { getFavoriteItems, getRecentOrders } from "@/services/account.service";
+import { RetryDataButton } from "@/components/layout/catalog-navigation";
 import styles from "./account.module.css";
 
 const orderStatusLabels: Record<string, string> = {
@@ -28,7 +31,14 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<{ notice?: string }>;
 }) {
-  const { supabase, user, profile } = await requireSignedInUser();
+  const account = await requireSignedInUser();
+  return <Suspense fallback={<AccountSkeleton />}><AccountContent account={account} searchParams={searchParams} /></Suspense>;
+}
+
+async function AccountContent({ account: { supabase, user, profile }, searchParams }: {
+  account: Awaited<ReturnType<typeof requireSignedInUser>>;
+  searchParams: Promise<{ notice?: string }>;
+}) {
   const params = await searchParams;
   const [orders, favorites] = await Promise.all([
     getRecentOrders(supabase, user.id),
@@ -81,7 +91,7 @@ export default async function AccountPage({
       <div className={styles.accountGrid}>
         <section className={styles.section} aria-labelledby="orders-title">
           <h2 id="orders-title">Lịch sử mua hàng</h2>
-          {orders.error ? <p className={styles.notice}>{orders.error}</p> : null}
+          {orders.error ? <div className={styles.notice} role="alert"><p>{orders.error}</p><RetryDataButton /></div> : null}
           {orders.data?.length ? (
             <ul className={styles.orderList}>
               {orders.data.map((order) => (
@@ -101,7 +111,7 @@ export default async function AccountPage({
 
         <section className={styles.section} aria-labelledby="favorites-title">
           <h2 id="favorites-title">Nội dung yêu thích</h2>
-          {favorites.error ? <p className={styles.notice}>{favorites.error}</p> : null}
+          {favorites.error ? <div className={styles.notice} role="alert"><p>{favorites.error}</p><RetryDataButton /></div> : null}
           {favorites.data ? <FavoriteList items={favorites.data} /> : null}
         </section>
       </div>

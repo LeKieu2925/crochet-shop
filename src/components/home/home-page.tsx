@@ -20,19 +20,19 @@ export function HomePage() {
   return (
     <main>
       <HomeHero />
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeCategories />}>
         <CategorySection result={categories} />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeProducts title="Sản phẩm nổi bật" variant="featured" />}>
         <ProductSection result={featured} title="Sản phẩm nổi bật" variant="featured" />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeProducts title="Sản phẩm mới" variant="new" />}>
         <ProductSection result={newest} title="Sản phẩm mới" variant="new" />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomePromotion />}>
         <PromotionSection result={promotions} />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<><HomeTutorials /><HomeCharts /></>}>
         <LearningSection result={learning} />
       </Suspense>
       <HomeChartbox />
@@ -42,7 +42,7 @@ export function HomePage() {
 
 async function CategorySection({ result }: { result: ReturnType<typeof getProductCategories> }) {
   const categories = await result;
-  return <HomeCategories categories={categories.data ?? []} />;
+  return <HomeCategories categories={categories.data ?? undefined} error={categories.error ?? undefined} />;
 }
 
 async function ProductSection({ result, title, variant }: {

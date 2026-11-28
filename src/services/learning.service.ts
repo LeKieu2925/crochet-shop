@@ -218,10 +218,10 @@ export async function getLearningHighlights() {
     ]);
     if (lessons.error) console.error("Home lesson highlights query failed:", lessons.error.message);
     if (charts.error) console.error("Home chart highlights query failed:", charts.error.message);
-    return { lessons: lessons.data ?? [], charts: charts.data ?? [] };
+    return { lessons: lessons.error ? null : lessons.data ?? [], charts: charts.error ? null : charts.data ?? [] };
   } catch (error) {
     console.error("Learning highlights request failed:", error);
-    return { lessons: [] as LessonHighlight[], charts: [] as ChartHighlight[] };
+    return { lessons: null, charts: null };
   }
 }
 

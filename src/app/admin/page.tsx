@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { Card, Skeleton } from "@mantine/core";
+import { RetryDataButton } from "@/components/layout/catalog-navigation";
 import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { getAdminDashboardAnalytics, resolveDashboardFilters, type DashboardFilters } from "@/services/admin-dashboard.service";
@@ -17,10 +19,28 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     <header className={styles.pageHeader}>
       <h1>Tổng quan</h1>
     </header>
-    <Suspense fallback={<section className="admin-panel" role="status">Đang tải thống kê…</section>}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardData actorId={user.id} filters={filters}/>
     </Suspense>
   </main>;
+}
+
+function DashboardSkeleton() {
+  return <div className={styles.dashboard} role="status" aria-label="Đang tải thống kê">
+    <div className={styles.filters} aria-hidden="true">
+      <Skeleton height={44} /><Skeleton height={44} /><Skeleton height={44} />
+    </div>
+    <div className={styles.kpis} aria-hidden="true">
+      {Array.from({ length: 10 }, (_, index) => <Card key={index} className={styles.kpi} padding="md" withBorder>
+        <Skeleton height="1rem" width="65%" /><Skeleton height="1.75rem" width="45%" mt="sm" />
+      </Card>)}
+    </div>
+    <div className={styles.chartGrid} aria-hidden="true">
+      {[0, 1].map((index) => <Card className={styles.panel} padding="md" withBorder key={index}>
+        <Skeleton height="1.5rem" width="60%" /><Skeleton height={280} mt="md" />
+      </Card>)}
+    </div>
+  </div>;
 }
 
 async function DashboardData({ actorId, filters }: { actorId: string; filters: DashboardFilters }) {
@@ -33,5 +53,5 @@ async function DashboardData({ actorId, filters }: { actorId: string; filters: D
   }
   return analytics
     ? <AdminDashboard analytics={analytics} filters={filters}/>
-    : <section className="admin-panel" role="alert"><h2>Chưa tải được thống kê</h2><p>Kiểm tra kết nối Supabase và migration 202611250008_admin_dashboard_analytics.sql.</p></section>;
+    : <section className="admin-panel" role="alert"><h2>Chưa tải được thống kê</h2><p>Kiểm tra kết nối Supabase và migration 202611250008_admin_dashboard_analytics.sql.</p><RetryDataButton /></section>;
 }

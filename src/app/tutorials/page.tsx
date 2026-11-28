@@ -9,7 +9,16 @@ import { getLessonTopics, getStandaloneTutorialVideos, searchLessons } from "@/s
 type Search = Promise<Record<string, string | string[] | undefined>>;
 function first(value: string | string[] | undefined) { return Array.isArray(value) ? value[0] : value; }
 
-export default async function TutorialsPage({ searchParams }: { searchParams: Search }) {
+export default function TutorialsPage({ searchParams }: { searchParams: Search }) {
+  return <Suspense fallback={<main className={catalogStyles.page}><Container size="xl">
+    <h1 className={catalogStyles.heading}>Hướng dẫn móc len</h1>
+    <CatalogSkeleton kind="lessons" filterTitle="Bộ lọc bài hướng dẫn" />
+  </Container></main>}>
+    <TutorialsResults searchParams={searchParams} />
+  </Suspense>;
+}
+
+async function TutorialsResults({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const query = first(params.q)?.slice(0, 100) ?? "";
   const level = first(params.level) ?? "";
@@ -28,17 +37,18 @@ export default async function TutorialsPage({ searchParams }: { searchParams: Se
     </header>
     <CatalogLayout
       filterTitle="Bộ lọc bài hướng dẫn"
-      summary={`${result.data?.count ?? 0} bài hướng dẫn`}
+      summary={result.data ? `${result.data.count} bài hướng dẫn` : null}
       filters={<LearningFilters action="/tutorials" query={query} level={level} topic={topic} topics={topics.data ?? []} searchLabel="Tìm bài" />}
     >
-      {result.error ? <div className={catalogStyles.error} role="alert"><p>{result.error}</p><Link href="/tutorials">Thử lại</Link></div> : result.data?.items.length ? <>
+      {topics.error ? <div className={catalogStyles.error} role="alert"><p>{topics.error}</p><RetryDataButton /></div> : null}
+      {result.error ? <div className={catalogStyles.error} role="alert"><p>{result.error}</p><RetryDataButton /></div> : result.data?.items.length ? <>
         <div className={styles.lessonList}>
           {result.data.items.map((lesson) => <LessonCard key={lesson.id} lesson={lesson} />)}
         </div>
         <LearningPager path="/tutorials" page={result.data.page} pageSize={result.data.pageSize} count={result.data.count} query={{ q: query, level, topic, videoPage }} />
-      </> : <div className={catalogStyles.empty}><h2>Chưa tìm thấy bài hướng dẫn</h2>{query || level || topic ? <Link href="/tutorials">Xóa bộ lọc</Link> : null}</div>}
+      </> : <div className={catalogStyles.empty}><h2>Chưa tìm thấy bài hướng dẫn</h2>{query || level || topic ? <CatalogUpdateLink href="/tutorials">Xóa bộ lọc</CatalogUpdateLink> : null}</div>}
     </CatalogLayout>
-    {videos.error ? <p className={styles.error} role="alert">{videos.error}</p> : videos.data && (videos.data.count > 0 || videos.data.page > 1) ? (
+    {videos.error ? <div className={catalogStyles.error} role="alert"><p>{videos.error}</p><RetryDataButton /></div> : videos.data && (videos.data.count > 0 || videos.data.page > 1) ? (
       <section className={styles.contentBlock} aria-labelledby="video-huong-dan">
         <h2 id="video-huong-dan">Video hướng dẫn</h2>
         {videos.data.items.length ? <div className={styles.grid}>{videos.data.items.map((video) => (
@@ -56,3 +66,6 @@ export default async function TutorialsPage({ searchParams }: { searchParams: Se
     ) : null}
   </Container></main>;
 }
+import { Suspense } from "react";
+import { CatalogSkeleton } from "@/components/layout/catalog-skeleton";
+import { CatalogUpdateLink, RetryDataButton } from "@/components/layout/catalog-navigation";
