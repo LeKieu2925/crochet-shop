@@ -443,3 +443,20 @@ Trang Admin tải MP4/WebM theo từng phần bằng TUS, hiển thị tiến đ
 Áp dụng bảng màu và typography chung, dùng Be Vietnam Pro qua `next/font`, thay banner bằng ảnh chụp có giấy phép, thêm tìm kiếm ở header, menu và bộ lọc dạng Drawer trên thiết bị hẹp. Dùng `next/image` cho ảnh cửa hàng, tối ưu ảnh Supabase công khai và hiển thị ảnh dự phòng khi lỗi. Quản trị dùng hệ thống màu, điều hướng thu gọn và trạng thái tải/lỗi chung.
 
 Production build, TypeScript, lint và kiểm tra diff đều đạt. Chrome kiểm tra các trang công khai ở 12 độ rộng từ 320 đến 2560 px, xác nhận menu, Drawer bộ lọc và ảnh dự phòng hoạt động. Các trang yêu cầu đăng nhập được kiểm tra chuyển hướng. Chưa kiểm tra giao diện trong phiên đăng nhập Admin hoặc thao tác đặt hàng.
+
+### Đồng bộ giao diện quản trị sản phẩm và danh mục — 2026-11-28
+
+Ba trang Quản lý sản phẩm, Thêm sản phẩm và Quản lý danh mục dùng font Be Vietnam Pro, bảng màu và kiểu điều khiển chung của cửa hàng. Bảng ưu tiên thông tin cần để quản lý, còn slug và mô tả danh mục có thể chỉnh trong biểu mẫu. Biểu mẫu sản phẩm chia nhóm thông tin, giá và tồn kho, hình ảnh, hiển thị và thuộc tính.
+
+Lint, TypeScript, kiểm tra diff và production build đều đạt. Chưa kiểm tra trực quan trong phiên đăng nhập Admin hoặc thực hiện thao tác ghi dữ liệu.
+### Sửa lỗi phản hồi Chartbox AI — 2026-11-28
+
+Gọi trực tiếp Gemini 3.8 Flash đã hết thời gian chờ, còn Gemini 3.5 Flash-Lite trả lời với cùng API key. Chartbox giữ 3.8 Flash làm model chính và thử Flash-Lite một lần khi model chính quá 12 giây, báo quá tải hoặc trả về nội dung rỗng. API chấp nhận lịch sử câu trả lời dài hơn 1.200 ký tự để người dùng tiếp tục hội thoại, đồng thời giữ giới hạn 1.200 ký tự cho câu hỏi.
+
+Đã gửi hai lượt câu hỏi móc len qua API local với Gemini thật. Cả hai trả HTTP 200 và nội dung, kể cả lượt có lịch sử câu trả lời dài hơn 1.200 ký tự. TypeScript, lint và kiểm tra diff đạt. Chưa thử ảnh chart hoặc kiểm tra trên Vercel.
+
+### Mở rộng khung hội thoại Chartbox AI — 2026-11-28
+
+Tăng chiều rộng khung và chiều cao vùng tin nhắn theo kích thước màn hình. Giữ toàn bộ tin nhắn của cuộc trò chuyện đang mở và giữ vị trí đọc khi người dùng cuộn lên xem tin cũ.
+
+TypeScript, ESLint cho component và kiểm tra diff đạt. Trang `/chatbot` trả HTTP 200 trên máy local. Chrome headless chưa mở được cổng kiểm thử nên chưa xác nhận trực quan trên desktop và mobile.

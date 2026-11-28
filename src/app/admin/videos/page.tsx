@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { AdminVideoManager } from "@/components/admin/admin-video-manager";
 import { requireAdmin } from "@/lib/auth/permissions";
@@ -33,13 +34,13 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
 
   return <main className="admin-page">
     <header className={styles.header}><h1>Quản lý video hướng dẫn</h1></header>
-    <form className={styles.filters} method="get">
+    <Form key={JSON.stringify(filters)} className={styles.filters} action="/admin/videos">
       <input className={styles.search} name="q" defaultValue={filters.query} placeholder="Tìm theo tiêu đề..." aria-label="Tìm video theo tiêu đề" />
       <select name="topic" defaultValue={filters.topic}><option value="">Tất cả chủ đề</option>{topics.map((topic) => <option key={topic}>{topic}</option>)}</select>
       <select name="level" defaultValue={filters.level}><option value="">Tất cả cấp độ</option><option value="BEGINNER">Cơ bản</option><option value="INTERMEDIATE">Trung cấp</option><option value="ADVANCED">Nâng cao</option></select>
       <select name="status" defaultValue={filters.status}><option value="">Tất cả trạng thái</option><option value="DRAFT">Bản nháp</option><option value="PUBLISHED">Đã xuất bản</option><option value="HIDDEN">Đã ẩn</option></select>
       <button type="submit">Lọc video</button><Link href="/admin/videos">Xóa lọc</Link>
-    </form>
+    </Form>
     {!result ? <section className="admin-panel">Không tải được dữ liệu video. Hãy áp dụng migration `202611250005_tutorial_media.sql` và kiểm tra cấu hình Supabase.</section> : <section className="admin-panel"><AdminVideoManager videos={result.data} page={result.page} pageCount={result.pageCount} total={result.total} filters={filters} uploadLimitMb={getTutorialVideoUploadLimitMb()}/></section>}
   </main>;
 }

@@ -4,7 +4,7 @@
 }
 
 .container {
-  width: min(100% - 2 * var(--page-gutter), 62rem);
+  width: min(100% - 2 * var(--page-gutter), 76rem);
   margin-inline: auto;
 }
 
@@ -55,8 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  min-block-size: 10rem;
-  max-block-size: clamp(12rem, 48dvh, 34rem);
+  block-size: clamp(16rem, 65dvh, 52rem);
   padding: var(--space-4);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -97,7 +96,8 @@
 }
 
 .message {
-  max-width: min(86%, 46rem);
+  flex-shrink: 0;
+  max-width: min(90%, 54rem);
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -243,6 +243,6 @@
   .page { padding-block-start: var(--space-3); }
   .toolbar, .transcript, .composer { padding-inline: var(--space-3); }
   .suggestions { grid-template-columns: minmax(0, 1fr); }
-  .transcript { min-block-size: 0; max-block-size: clamp(13rem, 45dvh, 26rem); }
+  .transcript { block-size: clamp(14rem, 58dvh, 40rem); }
   .message { max-width: 96%; }
 }

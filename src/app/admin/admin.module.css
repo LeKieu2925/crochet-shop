@@ -8,6 +8,7 @@
 @media(max-width:650px){:global(.admin-order-filters){grid-template-columns:repeat(2,minmax(0,1fr))}:global(.admin-order-filters> :first-child){grid-column:1/-1}}
 @media print{body *{visibility:hidden!important}#order-print-area,#order-print-area *{visibility:visible!important}#order-print-area{position:absolute;inset:0 auto auto 0;width:100%;padding:24px;background:white!important;color:#111!important}#order-print-area table{width:100%;border-collapse:collapse}#order-print-area th,#order-print-area td{border:1px solid #888;padding:6px;text-align:left}.mantine-Modal-header,.mantine-Modal-close,.admin-inline-form{display:none!important}}
 
+.content { scrollbar-gutter: stable; }
 .mobileNavigation { display: none; }
 .content main h1 {
   margin: 0 0 var(--space-4);

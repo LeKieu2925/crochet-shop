@@ -1,5 +1,6 @@
 "use client";
 
+import Form from "next/form";
 import { useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BarChart, LineChart, PieChart } from "@mantine/charts";
@@ -44,7 +45,7 @@ export function AdminDashboard({ analytics, filters }: { analytics: DashboardAna
   ];
 
   return <div className={styles.dashboard}>
-    <form className={styles.filters} method="get">
+    <Form key={JSON.stringify(filters)} className={styles.filters} action="/admin">
       <label>Kỳ thống kê<select suppressHydrationWarning name="period" defaultValue={filters.period} onChange={(event) => { const custom = document.getElementById("dashboard-custom-dates"); if (custom) custom.hidden = event.currentTarget.value !== "custom"; }}>
         {Object.entries(periodNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select></label>
@@ -59,7 +60,7 @@ export function AdminDashboard({ analytics, filters }: { analytics: DashboardAna
         <Button suppressHydrationWarning className={`${styles.actionButton} ${styles.refreshButton}`} type="button" onClick={() => startTransition(() => router.refresh())} loading={refreshing}>Làm mới</Button>
       </Group>
       <Text className={styles.updated} size="sm" c="dimmed" aria-live="polite">{refreshing ? "Đang cập nhật…" : `${filters.startDate} – ${filters.endDate}`}</Text>
-    </form>
+    </Form>
 
     <section aria-label="Chỉ số tổng quan" className={styles.kpis}>
       {kpis.map((item) => <Card key={item.label} className={styles.kpi} padding="md" radius="md" withBorder>

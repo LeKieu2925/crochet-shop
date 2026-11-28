@@ -2,21 +2,22 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { MobileDrawer } from "@/components/layout/mobile-drawer";
+import { NavigationPending } from "@/components/layout/navigation-pending";
 import styles from "./admin.module.css";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireAdmin();
   const navigation = <nav className={styles.adminNavigation} aria-label="Điều hướng quản trị">
-        <Link href="/admin">Tổng quan</Link>
-        <Link href="/admin/products">Quản lý sản phẩm</Link>
-        <Link href="/admin/products/new">Thêm sản phẩm</Link>
-        <Link href="/admin/categories">Danh mục</Link>
-        <Link href="/admin/orders">Đơn hàng</Link>
-        <Link href="/admin/users">Người dùng</Link>
-        <Link href="/admin/lessons">Bài hướng dẫn</Link>
-        <Link href="/admin/charts">Thư viện Chart</Link>
-        <Link href="/admin/videos">Video</Link>
-        <Link href="/admin/promotions">Khuyến mãi</Link>
+        <Link href="/admin">Tổng quan<NavigationPending /></Link>
+        <Link href="/admin/products">Quản lý sản phẩm<NavigationPending /></Link>
+        <Link href="/admin/products/new">Thêm sản phẩm<NavigationPending /></Link>
+        <Link href="/admin/categories">Danh mục<NavigationPending /></Link>
+        <Link href="/admin/orders">Đơn hàng<NavigationPending /></Link>
+        <Link href="/admin/users">Người dùng<NavigationPending /></Link>
+        <Link href="/admin/lessons">Bài hướng dẫn<NavigationPending /></Link>
+        <Link href="/admin/charts">Thư viện Chart<NavigationPending /></Link>
+        <Link href="/admin/videos">Video<NavigationPending /></Link>
+        <Link href="/admin/promotions">Khuyến mãi<NavigationPending /></Link>
       <Link className={styles.storeLink} href="/">← Về cửa hàng</Link>
     </nav>;
   return <div className={styles.shell} data-admin-shell>

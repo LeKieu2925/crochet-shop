@@ -1,5 +1,6 @@
 "use client";
 
+import Form from "next/form";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,13 +23,13 @@ export function AdminUserManager({ users, page, pageCount, total, query, role, a
   const router = useRouter();
   const [selected, setSelected] = useState<UserRow | null>(null);
   return <>
-    <form method="get" className={styles.filters}>
+    <Form key={JSON.stringify([query, role, active])} action="/admin/users" className={styles.filters}>
       <TextInput name="q" label="Tìm người dùng" placeholder="Họ tên, email hoặc số điện thoại" defaultValue={query}/>
       <Select name="role" label="Vai trò" placeholder="Tất cả" clearable data={[{ value: "USER", label: "Khách hàng" }, { value: "ADMIN", label: "Quản trị viên" }]} defaultValue={role || null}/>
       <Select name="active" label="Trạng thái tài khoản" placeholder="Tất cả" clearable data={[{ value: "active", label: "Đang hoạt động" }, { value: "inactive", label: "Đã khóa" }]} defaultValue={active || null}/>
       <Button type="submit">Lọc tài khoản</Button>
       <Button component={Link} href="/admin/users" variant="default">Xóa bộ lọc</Button>
-    </form>
+    </Form>
 
     <div className={styles.tableWrap}>
       <Table.ScrollContainer minWidth={1120}>

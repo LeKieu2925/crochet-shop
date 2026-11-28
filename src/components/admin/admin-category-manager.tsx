@@ -4,19 +4,13 @@ import { useMemo, useState } from "react";
 import { Badge, Button, Group, Image, Modal, Pagination, Select, Stack, Table, Text, TextInput } from "@mantine/core";
 import { CategoryDelete, CategoryEditor, CategoryStatus } from "@/components/admin/admin-controls";
 import type { Category } from "@/types/catalog";
-import styles from "@/app/admin/categories/categories.module.css";
+import styles from "./admin-catalog.module.css";
 
 type CategoryRow = Category & { productCount: number };
 type StatusFilter = "all" | "active" | "inactive";
 
 const pageSize = 10;
 const categoryDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeZone: "Asia/Ho_Chi_Minh" });
-function compactCategoryCode(id: string, categories: CategoryRow[]) {
-  const compactId = id.replaceAll("-", "");
-  let length = 8;
-  while (length < compactId.length && categories.some((item) => item.id !== id && item.id.replaceAll("-", "").slice(0, length) === compactId.slice(0, length))) length += 2;
-  return `DM-${compactId.slice(0, length).toUpperCase()}`;
-}
 
 export function AdminCategoryManager({ categories }: { categories: CategoryRow[] }) {
   const [query, setQuery] = useState("");
@@ -40,38 +34,42 @@ export function AdminCategoryManager({ categories }: { categories: CategoryRow[]
   const editingCategory = categories.find((category) => category.id === editingId) ?? null;
 
   return <>
+    <header className={styles.header}>
+      <h1>Quản lý danh mục</h1>
+      <Button onClick={() => setCreateOpen(true)}>Thêm danh mục</Button>
+    </header>
     <Stack gap="md">
-      <Group className={styles.toolbar} justify="space-between" align="end" wrap="wrap">
-        <TextInput className={styles.search} label="Tìm danh mục" placeholder="Nhập tên danh mục" type="search" value={query} onChange={(event) => { setQuery(event.currentTarget.value); setPage(1); }} />
-        <Select className={styles.statusFilter} label="Trạng thái" value={status} onChange={(value) => { setStatus((value as StatusFilter | null) ?? "all"); setPage(1); }} data={[
-          { value: "all", label: "Tất cả" }, { value: "active", label: "Đang hoạt động" }, { value: "inactive", label: "Đã ẩn" },
+      <section className={`${styles.toolbar} ${styles.categoryToolbar}`} aria-label="Tìm kiếm và lọc danh mục">
+        <TextInput label="Tìm danh mục" placeholder="Tên danh mục" type="search" value={query} onChange={(event) => { setQuery(event.currentTarget.value); setPage(1); }} />
+        <Select label="Trạng thái" value={status} onChange={(value) => { setStatus((value as StatusFilter | null) ?? "all"); setPage(1); }} data={[
+          { value: "all", label: "Tất cả" }, { value: "active", label: "Hiển thị" }, { value: "inactive", label: "Đã ẩn" },
         ]} />
-        <Button size="sm" radius="md" onClick={() => setCreateOpen(true)}>+ Thêm danh mục</Button>
-      </Group>
+      </section>
 
-      <Text size="sm" c="dimmed">{filtered.length} danh mục</Text>
-      {rows.length ? <div className={styles.tableScroll}>
-        <Table className={styles.table} striped highlightOnHover withTableBorder verticalSpacing="sm">
+      {rows.length ? <div className={styles.tableScroll} role="region" aria-label="Danh sách danh mục" tabIndex={0}>
+        <Table className={styles.table}>
           <Table.Thead><Table.Tr>
-            <Table.Th>Mã</Table.Th><Table.Th>Tên danh mục</Table.Th><Table.Th>Ảnh</Table.Th><Table.Th>Mô tả</Table.Th>
-            <Table.Th>Sản phẩm</Table.Th><Table.Th>Trạng thái</Table.Th><Table.Th>Ngày tạo</Table.Th><Table.Th>Thao tác</Table.Th>
+            <Table.Th>Danh mục</Table.Th><Table.Th className={styles.numeric}>Sản phẩm</Table.Th>
+            <Table.Th>Trạng thái</Table.Th><Table.Th>Ngày tạo</Table.Th><Table.Th>Thao tác</Table.Th>
           </Table.Tr></Table.Thead>
           <Table.Tbody>{rows.map((category) => <Table.Tr key={category.id}>
-            <Table.Td><Text className={styles.idCell} size="xs" title={`ID đầy đủ: ${category.id}`}>{compactCategoryCode(category.id, categories)}</Text></Table.Td>
-            <Table.Td><Text fw={650} miw={120}>{category.name}</Text><Text size="xs" c="dimmed">/{category.slug}</Text></Table.Td>
-            <Table.Td>{category.image_url ? <Image src={category.image_url} alt={`Ảnh ${category.name}`} w={48} h={42} fit="contain" radius="sm" fallbackSrc="/images/placeholder.svg"/> : <Text size="xs" c="dimmed">Chưa có</Text>}</Table.Td>
-            <Table.Td><Text className={styles.description} size="sm">{category.description || "—"}</Text></Table.Td>
-            <Table.Td>{category.productCount}</Table.Td>
-            <Table.Td><Badge color={category.is_active ? "green" : "gray"} variant="light">{category.is_active ? "Đang hoạt động" : "Đã ẩn"}</Badge></Table.Td>
+            <Table.Td>
+              <Group gap="sm" wrap="nowrap">
+                <Image src={category.image_url || "/images/placeholder.svg"} alt="" w={44} h={44} fit="cover" radius="sm" fallbackSrc="/images/placeholder.svg" />
+                <span className={styles.name}>{category.name}</span>
+              </Group>
+            </Table.Td>
+            <Table.Td className={styles.numeric}>{category.productCount}</Table.Td>
+            <Table.Td><Badge color={category.is_active ? "green" : "gray"} variant="light">{category.is_active ? "Hiển thị" : "Đã ẩn"}</Badge></Table.Td>
             <Table.Td><Text size="sm" miw={100}>{categoryDate.format(new Date(category.created_at))}</Text></Table.Td>
-            <Table.Td><Group className={styles.actions} gap={6} wrap="nowrap">
+            <Table.Td><div className={styles.actions}>
               <Button size="xs" variant="light" radius="md" onClick={() => setEditingId(category.id)}>Sửa</Button>
               <CategoryStatus id={category.id} active={category.is_active} />
               <CategoryDelete id={category.id} productCount={category.productCount} />
-            </Group>{category.productCount > 0 ? <Text size="xs" c="dimmed" mt={5}>Có sản phẩm · không thể xóa</Text> : null}</Table.Td>
+            </div></Table.Td>
           </Table.Tr>)}</Table.Tbody>
         </Table>
-      </div> : <div className={styles.empty}>Không tìm thấy danh mục phù hợp.</div>}
+      </div> : <p className={`${styles.panel} ${styles.empty}`}>{categories.length ? "Không tìm thấy danh mục phù hợp." : "Chưa có danh mục."}</p>}
 
       {filtered.length > pageSize ? <Pagination total={pageCount} value={currentPage} onChange={setPage} withEdges /> : null}
     </Stack>

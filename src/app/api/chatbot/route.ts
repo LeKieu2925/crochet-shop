@@ -63,7 +63,8 @@ function parseTurns(value: unknown): ChartboxTurn[] | null {
     const message = messages[index];
     if (!message || typeof message !== "object") return null;
     const { role, content, imageDataUrl } = message as Record<string, unknown>;
-    if ((role !== "user" && role !== "assistant") || typeof content !== "string" || content.trim().length < 1 || content.length > 1200) return null;
+    if ((role !== "user" && role !== "assistant") || typeof content !== "string" || content.trim().length < 1) return null;
+    if (content.length > (role === "user" ? 1200 : 16000)) return null;
     if (index % 2 === 0 && role !== "user" || index % 2 === 1 && role !== "assistant") return null;
     const turn: ChartboxTurn = { role, content: content.trim() };
     if (imageDataUrl !== undefined) {

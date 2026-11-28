@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Modal } from "@mantine/core";
+import { Badge, Button, Modal, NativeSelect, Stack, TextInput } from "@mantine/core";
 import { ProductDeactivateForm, ProductForm } from "@/components/admin/product-form";
 import type { Category, Product, ProductAttributeOption } from "@/types/catalog";
-import styles from "@/app/admin/products/products-admin.module.css";
+import styles from "./admin-catalog.module.css";
 
 type SortOption = "updated" | "name-asc" | "name-desc" | "price-asc" | "price-desc" | "stock-asc" | "stock-desc";
 
@@ -40,53 +40,44 @@ export function AdminProductTable({ products, categories, options }: { products:
   }, [products, query, categoryId, status, sort]);
 
   return (
-    <>
+    <Stack gap="md">
       <section className={styles.toolbar} aria-label="Tìm kiếm và lọc sản phẩm">
-        <label className={styles.control}>Tìm sản phẩm
-          <input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Tên sản phẩm hoặc slug" />
-        </label>
-        <label className={styles.control}>Danh mục
-          <select value={categoryId} onChange={(event) => setCategoryId(event.currentTarget.value)}>
+        <TextInput label="Tìm sản phẩm" type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Tên hoặc slug" />
+        <NativeSelect label="Danh mục" value={categoryId} onChange={(event) => setCategoryId(event.currentTarget.value)}>
             <option value="">Tất cả danh mục</option>
             {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-          </select>
-        </label>
-        <label className={styles.control}>Trạng thái
-          <select value={status} onChange={(event) => setStatus(event.currentTarget.value as typeof status)}>
+          </NativeSelect>
+        <NativeSelect label="Trạng thái" value={status} onChange={(event) => setStatus(event.currentTarget.value as typeof status)}>
             <option value="all">Tất cả</option><option value="active">Đang hiển thị</option><option value="inactive">Đã ẩn</option>
-          </select>
-        </label>
-        <label className={styles.control}>Sắp xếp
-          <select value={sort} onChange={(event) => setSort(event.currentTarget.value as SortOption)}>
+          </NativeSelect>
+        <NativeSelect label="Sắp xếp" value={sort} onChange={(event) => setSort(event.currentTarget.value as SortOption)}>
             <option value="updated">Cập nhật gần đây</option>
             <option value="name-asc">Tên: A → Z</option><option value="name-desc">Tên: Z → A</option>
             <option value="price-asc">Giá: thấp đến cao</option><option value="price-desc">Giá: cao đến thấp</option>
             <option value="stock-asc">Tồn kho: thấp đến cao</option><option value="stock-desc">Tồn kho: cao đến thấp</option>
-          </select>
-        </label>
-        <p className={styles.resultCount}>Hiển thị {visibleProducts.length} / {products.length} sản phẩm</p>
+          </NativeSelect>
       </section>
 
-      {visibleProducts.length ? <div className={styles.tableScroll}>
-        <table className={styles.productTable}>
-          <thead><tr><th>Sản phẩm</th><th>Giá bán</th><th>Danh mục</th><th>Số lượng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      {visibleProducts.length ? <div className={styles.tableScroll} role="region" aria-label="Danh sách sản phẩm" tabIndex={0}>
+        <table className={styles.table}>
+          <thead><tr><th>Sản phẩm</th><th className={styles.numeric}>Giá bán</th><th>Danh mục</th><th className={styles.numeric}>Tồn kho</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
           <tbody>{visibleProducts.map((product) => <tr key={product.id}>
-            <td><strong>{product.name}</strong><small>{product.slug}</small></td>
-            <td>{money.format(Number(product.price))}</td>
+            <td className={styles.name}>{product.name}</td>
+            <td className={styles.numeric}>{money.format(Number(product.price))}</td>
             <td>{categoryNames.get(product.category_id) ?? "Chưa phân loại"}</td>
-            <td>{product.stock}</td>
-            <td><span className={product.is_active ? styles.activeStatus : styles.inactiveStatus}>{product.is_active ? "Đang hiển thị" : "Đã ẩn"}</span></td>
-            <td><div className={styles.rowActions}>
+            <td className={styles.numeric}>{product.stock}</td>
+            <td><Badge variant="light" color={product.is_active ? "green" : "gray"}>{product.is_active ? "Hiển thị" : "Đã ẩn"}</Badge></td>
+            <td><div className={styles.actions}>
               <Button size="xs" variant="light" onClick={() => setEditingProductId(product.id)}>Sửa</Button>
-              {product.is_active ? <ProductDeactivateForm id={product.id} /> : <span className={styles.hiddenNote}>Đã ẩn</span>}
+              {product.is_active ? <ProductDeactivateForm id={product.id} /> : null}
             </div></td>
           </tr>)}</tbody>
         </table>
-      </div> : <p className={styles.emptyState}>Không tìm thấy sản phẩm phù hợp.</p>}
+      </div> : <p className={`${styles.panel} ${styles.empty}`}>{products.length ? "Không tìm thấy sản phẩm phù hợp." : "Chưa có sản phẩm."}</p>}
 
       <Modal opened={editingProduct !== null} onClose={() => setEditingProductId(null)} title={editingProduct ? `Sửa sản phẩm: ${editingProduct.name}` : "Sửa sản phẩm"} size="xl" centered>
         {editingProduct ? <ProductForm key={`${editingProduct.id}-${editingProduct.updated_at}`} product={editingProduct} categories={categories} options={options} /> : null}
       </Modal>
-    </>
+    </Stack>
   );
 }

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Button, Select, TextInput } from "@mantine/core";
 import { AdminOrdersManager } from "@/components/admin/admin-orders-manager";
@@ -43,7 +44,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return <main className="admin-page">
     <h1>Quản lý đơn hàng</h1>
-    <form method="get" className="admin-order-filters">
+    <Form key={JSON.stringify(filters)} action="/admin/orders" className="admin-order-filters">
       <TextInput name="q" label="Tìm đơn hàng" placeholder="Mã đơn, tên hoặc số điện thoại" defaultValue={filters.query}/>
       <Select name="status" label="Trạng thái đơn" placeholder="Tất cả" clearable data={orderStatuses.map((value) => ({ value, label: orderLabels[value] }))} defaultValue={filters.status}/>
       <Select name="payment" label="Trạng thái thanh toán" placeholder="Tất cả" clearable data={paymentStatuses.map((value) => ({ value, label: paymentLabels[value] }))} defaultValue={filters.paymentStatus}/>
@@ -51,7 +52,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
       <TextInput name="to" type="date" label="Đến ngày" defaultValue={filters.toDate}/>
       <Button type="submit">Lọc đơn hàng</Button>
       <Link href="/admin/orders" className="admin-button-secondary">Xóa bộ lọc</Link>
-    </form>
+    </Form>
     {!result ? <section className="admin-panel">Không tải được đơn hàng. Kiểm tra cấu hình Supabase và migration lịch sử đơn hàng.</section> : result.data.length ? <>
       {!result.historyAvailable ? <section className="admin-panel" role="status">Danh sách và chi tiết vẫn xem được. Cần áp dụng hai migration đơn hàng trên Supabase để bật cập nhật trạng thái, thanh toán và ghi lịch sử.</section> : null}
       <AdminOrdersManager orders={result.data} historyAvailable={result.historyAvailable}/>

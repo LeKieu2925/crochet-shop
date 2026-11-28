@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Stack, TextInput, Textarea } from "@mantine/core";
+import { Button, Group, Stack, TextInput, Textarea } from "@mantine/core";
 import type { AccountActionState } from "@/types/account";
 import type { Category } from "@/types/catalog";
 import { deleteCategoryAction, saveCategoryAction, saveLearningContentAction, setCategoryActiveAction, setContentPublishedAction, updateOrderPaymentStatusAction, updateOrderStatusAction } from "@/app/admin/actions";
@@ -15,7 +15,8 @@ function ConfirmForm({ action, fields, label, confirmMessage, dangerous = false 
   const [state, formAction, pending] = useActionState(action, null);
   return <form action={formAction} onSubmit={(event) => { if (!window.confirm(confirmMessage)) event.preventDefault(); }} className="admin-inline-form">
     {Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
-    <button type="submit" disabled={pending} className={dangerous ? "admin-danger-button" : "admin-button-secondary"}>{pending ? "Đang lưu…" : label}</button><Feedback state={state} />
+    <Button type="submit" size="xs" variant="light" color={dangerous ? "red" : undefined} loading={pending}>{label}</Button>
+    <Feedback state={state} />
   </form>;
 }
 
@@ -23,13 +24,15 @@ export function CategoryEditor({ item }: { item?: Category }) {
   const [state, action, pending] = useActionState(saveCategoryAction, null);
   return <form action={action}>
     <Stack gap="sm" maw={640}>
-    <input type="hidden" name="id" value={String(item?.id ?? "")} />
-    <TextInput name="name" label="Tên danh mục" defaultValue={String(item?.name ?? "")} maxLength={100} required />
-    <TextInput name="slug" label="Slug" defaultValue={String(item?.slug ?? "")} maxLength={120} placeholder="Để trống để tự tạo từ tên" />
-    <Textarea name="description" label="Mô tả" defaultValue={String(item?.description ?? "")} maxLength={5000} rows={3} />
-    <TextInput name="image_url" type="url" label="URL hình ảnh" defaultValue={String(item?.image_url ?? "")} placeholder="https://..." />
-    <Button type="submit" disabled={pending} loading={pending}>{pending ? "Đang lưu…" : item ? "Lưu danh mục" : "Tạo danh mục"}</Button>
-    <Feedback state={state} />
+      <input type="hidden" name="id" value={String(item?.id ?? "")} />
+      <TextInput name="name" label="Tên danh mục" defaultValue={String(item?.name ?? "")} maxLength={100} required />
+      <TextInput name="slug" label="Slug" defaultValue={String(item?.slug ?? "")} maxLength={120} placeholder="Tự tạo từ tên nếu để trống" />
+      <Textarea name="description" label="Mô tả" defaultValue={String(item?.description ?? "")} maxLength={5000} rows={3} />
+      <TextInput name="image_url" type="url" label="Liên kết ảnh" defaultValue={String(item?.image_url ?? "")} placeholder="https://..." />
+      <Feedback state={state} />
+      <Group justify="flex-end">
+        <Button type="submit" loading={pending}>{item ? "Lưu thay đổi" : "Thêm danh mục"}</Button>
+      </Group>
     </Stack>
   </form>;
 }

@@ -1,0 +1,75 @@
+.page {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-bottom: var(--space-8);
+  font-family: var(--font-family-base);
+}
+
+.page .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.page .header h1 { margin: 0; }
+
+.panel, .toolbar, .tableScroll {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.panel, .toolbar { padding: clamp(.875rem, 2vw, 1.25rem); }
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.categoryToolbar {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  justify-self: start;
+  width: min(100%, 40rem);
+}
+
+.toolbar > * { min-width: 0; }
+.tableScroll { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  min-width: 42rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .9375rem;
+}
+
+.table thead { background: var(--color-media); }
+.table th, .table td {
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+.table th { color: var(--color-text-muted); font-weight: 600; white-space: nowrap; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: var(--color-background); }
+
+.name { min-width: 12rem; font-weight: 600; overflow-wrap: anywhere; }
+.numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.actions button { white-space: nowrap; }
+.empty { text-align: center; color: var(--color-text-muted); }
+.error { color: var(--mantine-color-red-9); margin-bottom: var(--space-3); }
+
+@media (max-width: 68rem) {
+  .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 35rem) {
+  .toolbar { grid-template-columns: minmax(0, 1fr); }
+}

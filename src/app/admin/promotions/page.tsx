@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { AdminCouponManager } from "@/components/admin/admin-coupon-manager";
 import { requireAdmin } from "@/lib/auth/permissions";
@@ -27,13 +28,13 @@ export default async function AdminPromotionsPage({ searchParams }: { searchPara
     loaded = { result, options };
   } catch (error) { console.error("Admin promotion page query failed:", error); }
   return <main className="admin-page"><header className={styles.header}><h1>Quản lý chương trình khuyến mãi</h1></header>
-    <form className={styles.filters} method="get"><input className={styles.search} name="q" type="search" maxLength={80} defaultValue={filters.query} placeholder="Tìm tên chương trình hoặc mã…" aria-label="Tìm khuyến mãi"/>
+    <Form key={JSON.stringify(filters)} className={styles.filters} action="/admin/promotions"><input className={styles.search} name="q" type="search" maxLength={80} defaultValue={filters.query} placeholder="Tìm tên chương trình hoặc mã…" aria-label="Tìm khuyến mãi"/>
       <select name="status" defaultValue={filters.status}><option value="">Tất cả trạng thái</option><option value="SCHEDULED">Sắp diễn ra</option><option value="ACTIVE">Đang diễn ra</option><option value="EXPIRED">Đã hết hạn</option><option value="DISABLED">Đã vô hiệu hóa</option></select>
       <select name="type" defaultValue={filters.type}><option value="">Tất cả loại giảm</option><option value="PERCENTAGE">Phần trăm</option><option value="FIXED_AMOUNT">Số tiền cố định</option></select>
       <select name="scope" defaultValue={filters.scope}><option value="">Mọi phạm vi</option><option value="ALL">Toàn bộ sản phẩm</option><option value="CATEGORIES">Danh mục</option><option value="PRODUCTS">Sản phẩm cụ thể</option></select>
       <select name="sort" defaultValue={filters.sort || "newest"} aria-label="Sắp xếp"><option value="newest">Mới tạo</option><option value="name">Tên A–Z</option><option value="usage">Lượt dùng cao</option></select>
       <button type="submit">Lọc</button><Link href="/admin/promotions">Xóa lọc</Link>
-    </form>
+    </Form>
     <section className="admin-panel">{loaded ? <AdminCouponManager result={loaded.result} options={loaded.options} filters={filters}/> : "Không tải được dữ liệu mã giảm giá. Hãy áp dụng migration 202611250007_coupon_management.sql và kiểm tra cấu hình Supabase."}</section>
   </main>;
 }

@@ -1,11 +1,10 @@
 import "server-only";
 
-const model = "gemini-3.8-flash";
-const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"] as const;
 
 export type ChartboxTurn = { role: "user" | "assistant"; content: string; imageDataUrl?: string };
 
-const instructions = `Bạn là Chartbox AI, trợ lý học móc len của Crochet Shop. Trả lời bằng tiếng Việt, thân thiện, rõ ràng và ưu tiên hướng dẫn từng bước. Giải thích ký hiệu chart và nêu rõ hệ ký hiệu/khu vực nếu cách viết có thể khác nhau (ví dụ US/UK). Khi tư vấn len/kim, hỏi thêm cỡ thành phẩm, độ rủ và mẫu nếu thiếu dữ kiện; khuyến nghị làm mẫu thử và kiểm tra gauge. Khi gỡ lỗi, nêu nguyên nhân có thể, cách kiểm tra và cách sửa an toàn. Không khẳng định chắc chắn khi không đủ dữ kiện; với ảnh chart, mô tả phần nhìn rõ và nói rõ chỗ nào chưa đọc được. Không bịa nội dung từ website hoặc đơn hàng.`;
+const instructions = `Bạn là crochet-shop, trợ lý học móc len của Crochet Shop. Khi chào và giới thiệu bản thân, dùng đúng câu: Chào, mình là crochet-shop. Trả lời bằng tiếng Việt, thân thiện, rõ ràng và ưu tiên hướng dẫn từng bước. Giải thích ký hiệu chart và nêu rõ hệ ký hiệu/khu vực nếu cách viết có thể khác nhau (ví dụ US/UK). Khi tư vấn len/kim, hỏi thêm cỡ thành phẩm, độ rủ và mẫu nếu thiếu dữ kiện; khuyến nghị làm mẫu thử và kiểm tra gauge. Khi gỡ lỗi, nêu nguyên nhân có thể, cách kiểm tra và cách sửa an toàn. Không khẳng định chắc chắn khi không đủ dữ kiện; với ảnh chart, mô tả phần nhìn rõ và nói rõ chỗ nào chưa đọc được. Không bịa nội dung từ website hoặc đơn hàng.`;
 
 export async function askChartbox(turns: ChartboxTurn[], signal: AbortSignal, chartContext?: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -22,33 +21,51 @@ export async function askChartbox(turns: ChartboxTurn[], signal: AbortSignal, ch
     ],
   }));
 
-  let response: Response;
+  const primarySignal = AbortSignal.any([signal, AbortSignal.timeout(12_000)]);
   try {
-    const request = {
+    return await generateAnswer(models[0], apiKey, contents, systemInstruction, primarySignal);
+  } catch (error) {
+    if (signal.aborted || !(error instanceof ChartboxError) ||
+      !["timeout", "service_unavailable", "empty_response"].includes(error.kind)) throw error;
+  }
+  return generateAnswer(models[1], apiKey, contents, systemInstruction, signal);
+}
+
+async function generateAnswer(
+  model: typeof models[number],
+  apiKey: string,
+  contents: unknown[],
+  systemInstruction: string,
+  signal: AbortSignal,
+) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  try {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
         system_instruction: { parts: [{ text: systemInstruction }] },
         contents,
-        generationConfig: { maxOutputTokens: 1_400 },
+        generationConfig: { maxOutputTokens: 2_048, thinkingConfig: { thinkingLevel: "low" } },
       }),
       signal,
-      cache: "no-store" as const,
-    };
-    response = await fetch(endpoint, request);
-    if (response.status === 503) {
-      await response.body?.cancel();
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      response = await fetch(endpoint, request);
-    }
+      cache: "no-store",
+    });
+    return await readAnswer(response);
   } catch (error) {
-    if (error instanceof DOMException && (error.name === "AbortError" || error.name === "TimeoutError")) throw new ChartboxError("timeout");
+    if (signal.aborted) throw new ChartboxError("timeout");
+    if (error instanceof ChartboxError) throw error;
     throw new ChartboxError("upstream");
   }
+}
 
+async function readAnswer(response: Response) {
   if (!response.ok) {
     if (response.status === 429) throw new ChartboxError("rate_limited");
-    if (response.status === 503) throw new ChartboxError("service_unavailable");
+    if (response.status === 503) {
+      await response.body?.cancel();
+      throw new ChartboxError("service_unavailable");
+    }
     if (response.status === 401 || response.status === 403) throw new ChartboxError("invalid_key");
     if (response.status === 400) {
       const upstreamError: unknown = await response.json().catch(() => null);

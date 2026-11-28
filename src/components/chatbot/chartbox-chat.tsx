@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type UIEvent } from "react";
 import Image from "next/image";
 import styles from "./chartbox.module.css";
 
@@ -20,6 +20,7 @@ export function ChartboxChat({ chartSlug }: { chartSlug?: string }) {
   const [pending, setPending] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const followLatest = useRef(true);
   const imageInputRef = useRef<HTMLInputElement>(null);
   const previewUrls = useRef(new Set<string>());
 
@@ -31,16 +32,21 @@ export function ChartboxChat({ chartSlug }: { chartSlug?: string }) {
   useEffect(() => () => { for (const url of previewUrls.current) URL.revokeObjectURL(url); }, []);
   useEffect(() => {
     const transcript = transcriptRef.current;
-    if (transcript) transcript.scrollTop = transcript.scrollHeight;
+    if (transcript && followLatest.current) transcript.scrollTop = transcript.scrollHeight;
   }, [messages, pending]);
+
+  function trackTranscriptScroll(event: UIEvent<HTMLDivElement>) {
+    const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+    followLatest.current = scrollHeight - scrollTop - clientHeight <= 32;
+  }
 
   async function sendMessage(event?: FormEvent, suggested?: string) {
     event?.preventDefault();
     const content = (suggested ?? question).trim();
     if (!content || pending || content.length > 1200) return;
     const userMessage: Message = { role: "user", content, ...(image ? { imagePreview: image.previewUrl } : {}) };
-    const nextMessages = trimMessages([...messages, userMessage]);
-    setMessages(nextMessages.slice(-40));
+    followLatest.current = true;
+    setMessages((current) => [...current, userMessage]);
     setQuestion("");
     setImage(null);
     setError("");
@@ -68,7 +74,7 @@ export function ChartboxChat({ chartSlug }: { chartSlug?: string }) {
         throw new Error(message);
       }
       const answer = result && typeof result === "object" && typeof (result as { answer?: unknown }).answer === "string" ? (result as { answer: string }).answer : "AI chưa trả về nội dung. Hãy thử lại.";
-      setMessages((current) => trimMessages([...current, { role: "assistant" as const, content: answer }]));
+      setMessages((current) => [...current, { role: "assistant", content: answer }]);
     } catch (sendError) {
       setMessages((current) => current.map((message, index) => index === current.length - 1 && message.role === "user" ? { ...message, failed: true } : message));
       setError(sendError instanceof Error ? sendError.message : "Không kết nối được Chartbox AI. Hãy thử lại.");
@@ -103,7 +109,7 @@ export function ChartboxChat({ chartSlug }: { chartSlug?: string }) {
       <button type="button" className={styles.clearButton} disabled={pending} onClick={() => { setMessages([]); setError(""); setImage(null); setQuestion(""); }}>Chat mới</button>
     </header>
     {chartSlug ? <p className={styles.context}>Chart đang tham khảo: <strong>{chartSlug}</strong></p> : null}
-    <div ref={transcriptRef} className={styles.transcript} role="log" aria-label="Tin nhắn" aria-relevant="additions text">
+    <div ref={transcriptRef} onScroll={trackTranscriptScroll} tabIndex={0} className={styles.transcript} role="log" aria-label="Tin nhắn" aria-relevant="additions text">
       {!messages.length ? <div className={styles.welcome}><h2>Gợi ý câu hỏi</h2><div className={styles.suggestions}>{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => void sendMessage(undefined, suggestion)} disabled={pending}>{suggestion}</button>)}</div></div> : messages.map((message, index) => <article key={`${index}-${message.role}`} className={`${styles.message} ${message.role === "user" ? styles.userMessage : styles.assistantMessage}`}>
         <div className={styles.messageLabel}>{message.role === "user" ? "Bạn" : "Chartbox AI"}</div>
         {message.imagePreview ? <Image className={styles.messageImage} src={message.imagePreview} width={720} height={480} unoptimized alt="Ảnh chart bạn đã gửi" /> : null}
@@ -130,10 +136,4 @@ function readDataUrl(file: File) {
     reader.onerror = () => reject(new Error("Could not read image"));
     reader.readAsDataURL(file);
   });
-}
-
-function trimMessages(messages: Message[]) {
-  if (messages.length <= 40) return messages;
-  const recent = messages.slice(-40);
-  return recent[0]?.role === "assistant" ? recent.slice(1) : recent;
 }

@@ -1,9 +1,8 @@
-import Link from "next/link";
-import { Container } from "@mantine/core";
+import { LinkButton } from "@/components/layout/link-button";
 import { ProductForm } from "@/components/admin/product-form";
 import { requireAdmin } from "@/lib/auth/permissions";
 import { getCategoriesForAdmin, getProductAttributeOptionsForAdmin } from "@/services/product.service";
-import styles from "../products-admin.module.css";
+import styles from "@/components/admin/admin-catalog.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -12,15 +11,18 @@ export default async function NewAdminProductPage() {
   const [categories, options] = await Promise.all([getCategoriesForAdmin(), getProductAttributeOptionsForAdmin()]);
 
   return <main className={styles.page}>
-    <Container size="md">
-      <Link className={styles.backLink} href="/admin/products">← Danh sách sản phẩm</Link>
+    <header className={styles.header}>
       <h1>Thêm sản phẩm</h1>
+      <LinkButton href="/admin/products" variant="default">Danh sách sản phẩm</LinkButton>
+    </header>
 
-      {categories.error ? <p className={styles.error}>{categories.error}</p> : null}
-      {options.error ? <p className={styles.error}>{options.error}</p> : null}
-      {!categories.error ? <section className={styles.formSection}>
-        {categories.data?.length ? <ProductForm categories={categories.data} options={options.data ?? []} /> : <p>Hãy tạo danh mục trước khi thêm sản phẩm.</p>}
-      </section> : null}
-    </Container>
+    {categories.error ? <p className={styles.error} role="alert">{categories.error}</p> : null}
+    {options.error ? <p className={styles.error} role="alert">{options.error}</p> : null}
+    {!categories.error && (categories.data?.length
+      ? <ProductForm categories={categories.data} options={options.data ?? []} />
+      : <div className={`${styles.panel} ${styles.empty}`}>
+          <p>Cần có danh mục để thêm sản phẩm.</p>
+          <LinkButton href="/admin/categories" variant="light" mt="sm">Quản lý danh mục</LinkButton>
+        </div>)}
   </main>;
 }
