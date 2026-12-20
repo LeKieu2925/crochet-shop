@@ -135,7 +135,10 @@ export async function signUpAction(
         return { kind: "error", message: "Dịch vụ đăng ký hiện đang tạm khóa. Vui lòng thử lại sau." };
       }
       if (errorText.includes("rate limit") || errorText.includes("too many")) {
-        return { kind: "error", message: "Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi rồi thử lại." };
+        return {
+          kind: "error",
+          message: "Supabase đang giới hạn số lần gửi email xác nhận. Hãy đợi khoảng 60 phút rồi thử lại bằng email chưa từng đăng ký.",
+        };
       }
       return {
         kind: "error",
