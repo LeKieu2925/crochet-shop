@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireSignedInUser } from "@/lib/auth/permissions";
@@ -88,11 +89,17 @@ export async function signUpAction(
   let shouldRedirectToAccount = false;
   try {
     const supabase = await createClient();
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-    if (!siteUrl && process.env.NODE_ENV === "production") {
-      return { kind: "error", message: "Trang web chưa được cấu hình URL xác nhận email. Vui lòng thử lại sau." };
-    }
-    const configuredOrigin = new URL(siteUrl || "http://localhost:3000");
+    const requestHeaders = await headers();
+    const forwardedProtocol = requestHeaders.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const forwardedHost = requestHeaders.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const requestOrigin = forwardedHost
+      ? `${forwardedProtocol === "http" ? "http" : "https"}://${forwardedHost}`
+      : requestHeaders.get("origin");
+    const configuredOrigin = new URL(
+      process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+      requestOrigin ||
+      "http://localhost:3000",
+    );
     if (
       !["http:", "https:"].includes(configuredOrigin.protocol) ||
       configuredOrigin.username || configuredOrigin.password ||

@@ -9,7 +9,7 @@ export default async function AccountRegisterPage() {
   if (data.user) redirect("/account");
 
   return (
-    <AccountAuthLayout title="Tạo tài khoản" description="Đăng ký bằng email để lưu thông tin và theo dõi đơn hàng.">
+    <AccountAuthLayout description="Đăng ký bằng email để lưu thông tin và theo dõi đơn hàng.">
       <SignUpForm />
     </AccountAuthLayout>
   );
