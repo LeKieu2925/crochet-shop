@@ -15,6 +15,10 @@ function readText(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function isValidEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
 export async function signInAction(
   _previousState: AccountActionState,
   formData: FormData,
@@ -71,6 +75,9 @@ export async function signUpAction(
   if (!email || typeof password !== "string" || typeof confirmation !== "string") {
     return { kind: "error", message: "Vui lòng điền đầy đủ thông tin." };
   }
+  if (!isValidEmail(email)) {
+    return { kind: "error", message: "Địa chỉ email không hợp lệ. Vui lòng kiểm tra lại." };
+  }
   if (password.length < 8) {
     return { kind: "error", message: "Mật khẩu cần có ít nhất 8 ký tự." };
   }
@@ -105,6 +112,24 @@ export async function signUpAction(
     });
 
     if (error) {
+      console.error("Sign up failed:", error.message);
+      const errorText = error.message.toLowerCase();
+      if (
+        errorText.includes("invalid email") ||
+        errorText.includes("email address") ||
+        errorText.includes("email domain")
+      ) {
+        return {
+          kind: "error",
+          message: "Địa chỉ email không hợp lệ hoặc chưa được phép. Vui lòng dùng email Gmail/Outlook hợp lệ.",
+        };
+      }
+      if (errorText.includes("signup is disabled") || errorText.includes("signups not allowed")) {
+        return { kind: "error", message: "Dịch vụ đăng ký hiện đang tạm khóa. Vui lòng thử lại sau." };
+      }
+      if (errorText.includes("rate limit") || errorText.includes("too many")) {
+        return { kind: "error", message: "Bạn đã gửi quá nhiều yêu cầu. Vui lòng đợi rồi thử lại." };
+      }
       return {
         kind: "error",
         message: error.message.toLowerCase().includes("already registered")
